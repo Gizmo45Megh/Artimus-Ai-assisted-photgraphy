@@ -86,12 +86,67 @@ export function drawImage(store: PhotoEditorStore, applyFilters: () => void) {
 	}
 }
 
-export function downloadImage(canvas: HTMLCanvasElement | null) {
+export function downloadImage(
+	canvas: HTMLCanvasElement | null,
+	sourceImage: HTMLImageElement | null,
+	store: PhotoEditorStore
+) {
 	if (!canvas) return;
 
+	// If we have the original image, export at full resolution
+	if (sourceImage) {
+		const exportCanvas = document.createElement('canvas');
+		exportCanvas.width = sourceImage.naturalWidth;
+		exportCanvas.height = sourceImage.naturalHeight;
+		const exportCtx = exportCanvas.getContext('2d', { willReadFrequently: true });
+		if (!exportCtx) return;
+
+		// Draw original at full res
+		exportCtx.drawImage(sourceImage, 0, 0);
+
+		// Re-apply all adjustments at full resolution
+		// We import applyFilters dynamically to avoid circular deps
+		import('../utils/imageProcessing.js').then(({ applyFilters }) => {
+			// Create a temporary store-like object for the export context
+			const tempStore = {
+				ctx: exportCtx,
+				canvas: exportCanvas,
+				exposure: store.exposure,
+				brightness: store.brightness,
+				contrast: store.contrast,
+				highlights: store.highlights,
+				shadows: store.shadows,
+				whites: store.whites,
+				blacks: store.blacks,
+				saturation: store.saturation,
+				vibrance: store.vibrance,
+				clarity: store.clarity,
+				dehaze: store.dehaze,
+				temperature: store.temperature,
+				tint: store.tint,
+				sharpening: store.sharpening,
+				noiseReduction: store.noiseReduction,
+				activeFilter: store.activeFilter,
+				rotation: store.rotation,
+				maskLayers: store.maskLayers,
+				showMaskOverlay: false, // never show overlay in export
+			} as unknown as PhotoEditorStore;
+
+			applyFilters(tempStore);
+
+			const dataUrl = exportCanvas.toDataURL('image/jpeg', 0.95);
+			const link = document.createElement('a');
+			link.download = 'artimus-export.jpg';
+			link.href = dataUrl;
+			link.click();
+		});
+		return;
+	}
+
+	// Fallback: export the canvas at display resolution
 	const link = document.createElement('a');
-	link.download = 'edited-image.png';
-	link.href = canvas.toDataURL();
+	link.download = 'artimus-export.jpg';
+	link.href = canvas.toDataURL('image/jpeg', 0.95);
 	link.click();
 }
 

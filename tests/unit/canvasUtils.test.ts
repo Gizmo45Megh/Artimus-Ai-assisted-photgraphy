@@ -64,7 +64,13 @@ describe('Canvas Utilities', () => {
 			dehaze: 0,
 			activeFilter: 'none',
 			setCanvas: vi.fn(),
-			setCtx: vi.fn()
+			setCtx: vi.fn(),
+			temperature: 0,
+			tint: 0,
+			sharpening: 0,
+			noiseReduction: 0,
+			maskLayers: [],
+			showMaskOverlay: false
 		};
 
 		// Set up test image
@@ -173,15 +179,15 @@ describe('Canvas Utilities', () => {
 
 			createElementSpy.mockReturnValue(mockLink);
 
-			downloadImage(canvas);
+			downloadImage(canvas, null, mockStore);
 
-			expect(mockLink.download).toBe('edited-image.png');
+			expect(mockLink.download).toBe('artimus-export.jpg');
 			expect(clickSpy).toHaveBeenCalled();
 		});
 
 		it('should not download if canvas is null', () => {
 			const createElementSpy = vi.spyOn(document, 'createElement');
-			downloadImage(null);
+			downloadImage(null, null, mockStore);
 
 			expect(createElementSpy).not.toHaveBeenCalled();
 		});

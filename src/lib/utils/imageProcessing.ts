@@ -1,4 +1,5 @@
 import type { PhotoEditorStore } from '../stores/photoEditor.svelte.js';
+import { applyMaskLayers, renderMaskOverlay } from '$lib/masks/maskEngine.js';
 
 export function applyFilters(store: PhotoEditorStore) {
 	const ctx = store.ctx;
@@ -41,6 +42,21 @@ export function applyFilters(store: PhotoEditorStore) {
 	// Apply sharpening (high-pass, post putImageData to avoid feedback)
 	if (store.sharpening > 0) {
 		applySharpening(ctx, canvas, store.sharpening);
+	}
+
+	// Apply mask layers (no-op if no layers exist)
+	if (store.maskLayers && store.maskLayers.length > 0) {
+		applyMaskLayers(ctx, canvas, store.maskLayers);
+	}
+
+	// Render mask overlay preview (red tint) if enabled
+	if (store.showMaskOverlay && store.maskLayers.length > 0) {
+		const activeMask = store.maskLayers.find(
+			(l) => l.id === (store as unknown as { activeLayerId?: string }).activeLayerId
+		);
+		if (activeMask) {
+			renderMaskOverlay(ctx, canvas, activeMask.mask);
+		}
 	}
 }
 

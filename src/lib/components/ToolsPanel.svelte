@@ -2,7 +2,9 @@
 	import AdjustTab from './AdjustTab.svelte';
 	import FiltersTab from './FiltersTab.svelte';
 	import DrawTab from './DrawTab.svelte';
+	import MaskPanel from './MaskPanel.svelte';
 	import type { PhotoEditorStore } from '$lib/stores/photoEditor.svelte.js';
+	import type { MaskStore } from '$lib/masks/maskStore.svelte.js';
 
 	type FilterType =
 		| 'none' | 'grayscale' | 'sepia' | 'invert' | 'vintage' | 'cool' | 'warm'
@@ -27,6 +29,7 @@
 		sharpening: number;
 		noiseReduction: number;
 		editorStore: PhotoEditorStore;
+		maskStore: MaskStore;
 		onImageUpdateImmediate: () => void;
 		activeFilter: FilterType;
 		drawingMode: boolean;
@@ -69,6 +72,7 @@
 		sharpening = $bindable(),
 		noiseReduction = $bindable(),
 		editorStore,
+		maskStore,
 		onImageUpdateImmediate,
 		activeFilter,
 		drawingMode,
@@ -107,6 +111,7 @@
 	const tabs = [
 		{ id: 'adjust', label: 'Develop' },
 		{ id: 'filters', label: 'Presets' },
+		{ id: 'masks', label: 'Masks' },
 		{ id: 'draw', label: 'Draw' }
 	];
 </script>
@@ -144,6 +149,10 @@
 		{:else if activeTab === 'filters'}
 			<div class="filters-wrap">
 				<FiltersTab {activeFilter} {onFilterChange} />
+			</div>
+		{:else if activeTab === 'masks'}
+			<div class="masks-wrap">
+				<MaskPanel store={editorStore} {maskStore} onUpdate={onImageUpdateImmediate} />
 			</div>
 		{:else if activeTab === 'draw'}
 			<div class="draw-wrap">

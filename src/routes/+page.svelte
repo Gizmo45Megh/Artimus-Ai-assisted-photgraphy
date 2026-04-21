@@ -4,6 +4,7 @@
 	import PhotoCanvas from '$lib/components/PhotoCanvas.svelte';
 	import ToolsPanel from '$lib/components/ToolsPanel.svelte';
 	import { createPhotoEditorStore } from '$lib/stores/photoEditor.svelte.js';
+	import { createMaskStore } from '$lib/masks/maskStore.svelte.js';
 	import { setupCanvas, drawImage, downloadImage } from '$lib/utils/canvasUtils.js';
 	import { applyFilters, loadImage } from '$lib/utils/imageProcessing.js';
 
@@ -13,6 +14,14 @@
 		| 'rose' | 'cyberpunk';
 
 	const store = createPhotoEditorStore();
+	const maskStore = createMaskStore();
+
+	// Sync mask store layers → photo editor store (so imageProcessing.ts can read them)
+	$effect(() => {
+		store.setMaskLayers(maskStore.layers);
+		store.setMaskEditMode(maskStore.maskEditMode);
+		store.setShowMaskOverlay(maskStore.showMaskOverlay);
+	});
 
 	async function handleFileUpload(files: File[]) {
 		const file = files[0];
@@ -51,7 +60,7 @@
 	}
 
 	function handleDownload() {
-		downloadImage(store.canvas);
+		downloadImage(store.canvas, store.image, store);
 	}
 
 	function handleNewImage() {
@@ -137,7 +146,7 @@
 			<div class="editor-main">
 				<!-- Canvas area -->
 				<div class="canvas-area">
-					<PhotoCanvas {store} onCanvasMount={(canvas) => store.setCanvas(canvas)} />
+					<PhotoCanvas {store} {maskStore} onCanvasMount={(canvas) => store.setCanvas(canvas)} onUpdate={updateImageImmediate} />
 				</div>
 
 				<!-- Right Panel -->
@@ -160,6 +169,7 @@
 						bind:sharpening={store.sharpening}
 						bind:noiseReduction={store.noiseReduction}
 						editorStore={store}
+					maskStore={maskStore}
 						onImageUpdateImmediate={updateImageImmediate}
 						activeFilter={store.activeFilter}
 						drawingMode={store.drawingMode}

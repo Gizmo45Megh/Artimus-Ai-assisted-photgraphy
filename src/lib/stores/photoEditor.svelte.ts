@@ -1,5 +1,6 @@
 import type { ImageAnalysis } from '$lib/utils/imageAnalysis.js';
 import type { VisionReport } from '$lib/ai/visionAnalyze.js';
+import type { MaskLayer, MaskType } from '$lib/masks/maskTypes.js';
 
 export function createPhotoEditorStore() {
 	// Core canvas references
@@ -58,6 +59,11 @@ export function createPhotoEditorStore() {
 	let visionReport = $state<VisionReport | null>(null);
 	let visionLoading = $state(false);
 
+	// Mask state (synced from maskStore for cross-module access)
+	let maskLayers = $state<MaskLayer[]>([]);
+	let maskEditMode = $state<MaskType | null>(null);
+	let showMaskOverlay = $state(false);
+
 	// Undo history
 	const undoHistory = $state<ImageData[]>([]);
 	const maxHistorySize = $state(20);
@@ -78,6 +84,9 @@ export function createPhotoEditorStore() {
 		get aiReasoning() { return aiReasoning; },
 		get visionReport() { return visionReport; },
 		get visionLoading() { return visionLoading; },
+		get maskLayers() { return maskLayers; },
+		get maskEditMode() { return maskEditMode; },
+		get showMaskOverlay() { return showMaskOverlay; },
 
 		// Bindable slider properties
 		get brightness() { return brightness; },
@@ -128,6 +137,9 @@ export function createPhotoEditorStore() {
 		setAiReasoning: (r: string) => { aiReasoning = r; },
 		setVisionReport: (v: VisionReport | null) => { visionReport = v; },
 		setVisionLoading: (v: boolean) => { visionLoading = v; },
+		setMaskLayers: (layers: MaskLayer[]) => { maskLayers = layers; },
+		setMaskEditMode: (mode: MaskType | null) => { maskEditMode = mode; },
+		setShowMaskOverlay: (v: boolean) => { showMaskOverlay = v; },
 		setActiveFilter: (
 			filter:
 				| 'none' | 'grayscale' | 'sepia' | 'invert' | 'vintage' | 'cool'
@@ -144,6 +156,7 @@ export function createPhotoEditorStore() {
 			activeFilter = 'none';
 			aiReasoning = '';
 			visionReport = null;
+			maskLayers = []; maskEditMode = null; showMaskOverlay = false;
 			undoHistory.length = 0;
 		},
 
@@ -158,6 +171,7 @@ export function createPhotoEditorStore() {
 			ctx = null; image = null;
 			imageAnalysis = null; aiReasoning = '';
 			visionReport = null; visionLoading = false;
+			maskLayers = []; maskEditMode = null; showMaskOverlay = false;
 			undoHistory.length = 0;
 		},
 
