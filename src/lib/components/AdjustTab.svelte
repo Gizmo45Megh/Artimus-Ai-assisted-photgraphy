@@ -1,6 +1,8 @@
 <script lang="ts">
 	import type { PhotoEditorStore } from '$lib/stores/photoEditor.svelte.js';
 	import AiEditAssist from './AiEditAssist.svelte';
+	import Histogram from './Histogram.svelte';
+	import { WB_PRESETS, type WbPreset } from '$lib/ai/aiEdit.js';
 
 	type Props = {
 		brightness: number;
@@ -17,6 +19,8 @@
 		dehaze: number;
 		temperature: number;
 		tint: number;
+		sharpening: number;
+		noiseReduction: number;
 		editorStore: PhotoEditorStore;
 		onImageUpdateImmediate: () => void;
 		onBrightnessChange: () => void;
@@ -31,6 +35,8 @@
 		onBlacksChange: () => void;
 		onClarityChange: () => void;
 		onDehazeChange: () => void;
+		onSharpeningChange: () => void;
+		onNoiseReductionChange: () => void;
 	};
 
 	let {
@@ -48,6 +54,8 @@
 		dehaze = $bindable(),
 		temperature = $bindable(),
 		tint = $bindable(),
+		sharpening = $bindable(),
+		noiseReduction = $bindable(),
 		editorStore,
 		onImageUpdateImmediate,
 		onBrightnessChange,
@@ -61,464 +69,330 @@
 		onWhitesChange,
 		onBlacksChange,
 		onClarityChange,
-		onDehazeChange
+		onDehazeChange,
+		onSharpeningChange,
+		onNoiseReductionChange
 	}: Props = $props();
 
-	// Group expansion state
-	let expandedGroups = $state({
-		basic: false,
-		tone: false,
-		color: false,
+	// Section collapsed state
+	let sections = $state({
+		light:   true,
+		color:   true,
+		detail:  true,
+		effects: false,
 		transform: false
 	});
 
-	function toggleGroup(groupName: keyof typeof expandedGroups) {
-		expandedGroups[groupName] = !expandedGroups[groupName];
+	function applyWbPreset(preset: WbPreset) {
+		const p = WB_PRESETS[preset];
+		temperature = p.temperature;
+		tint = p.tint;
+		onImageUpdateImmediate();
+	}
+
+	const wbPresets: WbPreset[] = ['asShot', 'daylight', 'cloudy', 'tungsten', 'fluorescent', 'flash'];
+	const wbLabels: Record<WbPreset, string> = {
+		asShot: 'As Shot', daylight: 'Daylight', cloudy: 'Cloudy',
+		tungsten: 'Tungsten', fluorescent: 'Fluorescent', flash: 'Flash'
+	};
+
+	function fmt(v: number) {
+		return v > 0 ? `+${v}` : `${v}`;
 	}
 </script>
 
-<div class="space-y-4">
+<div class="panel">
+	<!-- Histogram -->
+	<div class="hist-section">
+		<Histogram store={editorStore} />
+	</div>
+
+	<!-- AI Smart Analyze -->
 	<AiEditAssist store={editorStore} onApplied={onImageUpdateImmediate} />
 
-	<h3 class="text-lg font-medium text-zinc-100">Image adjustments</h3>
-
-	<!-- Basic Adjustments Group -->
-	<div class="rounded-lg border border-zinc-700/80 bg-zinc-900/40">
-		<button
-			class="flex w-full items-center justify-between p-4 text-left hover:bg-zinc-800/50 focus:ring-2 focus:ring-zinc-500/40 focus:outline-none focus:ring-inset"
-			onclick={() => toggleGroup('basic')}
-			type="button"
-		>
-			<span class="text-sm font-medium text-zinc-200">Basic</span>
-			<svg
-				class="h-5 w-5 text-zinc-500 transition-transform duration-200 {expandedGroups.basic
-					? 'rotate-180'
-					: ''}"
-				fill="none"
-				stroke="currentColor"
-				viewBox="0 0 24 24"
-			>
-				<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-			</svg>
+	<!-- ── LIGHT ─────────────────────────────────────────── -->
+	<section class="lr-section">
+		<button class="section-header" onclick={() => sections.light = !sections.light} type="button">
+			<span>LIGHT</span>
+			<svg class="chevron {sections.light ? 'open' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
 		</button>
-		{#if expandedGroups.basic}
-			<div class="border-t border-zinc-700/80 p-4">
-				<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-					<!-- Exposure -->
-					<div class="space-y-2">
-						<label for="exposure-slider" class="block text-sm font-medium text-zinc-400"
-							>Exposure</label
-						>
-						<div class="space-y-2">
-							<input
-								id="exposure-slider"
-								type="range"
-								min="-200"
-								max="200"
-								bind:value={exposure}
-								oninput={onExposureChange}
-								class="slider h-2 w-full cursor-pointer appearance-none rounded-lg bg-zinc-800"
-							/>
-							<div class="flex justify-between text-xs text-zinc-500">
-								<span>-200</span>
-								<span class="font-medium text-zinc-200">{exposure}</span>
-								<span>+200</span>
-							</div>
-						</div>
-					</div>
-
-					<!-- Brightness -->
-					<div class="space-y-2">
-						<label for="brightness-slider" class="block text-sm font-medium text-zinc-400"
-							>Brightness</label
-						>
-						<div class="space-y-2">
-							<input
-								id="brightness-slider"
-								type="range"
-								min="-100"
-								max="100"
-								bind:value={brightness}
-								oninput={onBrightnessChange}
-								class="slider h-2 w-full cursor-pointer appearance-none rounded-lg bg-zinc-800"
-							/>
-							<div class="flex justify-between text-xs text-zinc-500">
-								<span>-100</span>
-								<span class="font-medium text-zinc-200">{brightness}</span>
-								<span>+100</span>
-							</div>
-						</div>
-					</div>
-
-					<!-- Contrast -->
-					<div class="space-y-2">
-						<label for="contrast-slider" class="block text-sm font-medium text-zinc-400"
-							>Contrast</label
-						>
-						<div class="space-y-2">
-							<input
-								id="contrast-slider"
-								type="range"
-								min="-100"
-								max="100"
-								bind:value={contrast}
-								oninput={onContrastChange}
-								class="slider h-2 w-full cursor-pointer appearance-none rounded-lg bg-zinc-800"
-							/>
-							<div class="flex justify-between text-xs text-zinc-500">
-								<span>-100</span>
-								<span class="font-medium text-zinc-200">{contrast}</span>
-								<span>+100</span>
-							</div>
-						</div>
-					</div>
+		{#if sections.light}
+			<div class="sliders">
+				<div class="slider-row">
+					<label for="s-exposure">Exposure</label>
+					<input id="s-exposure" type="range" min="-200" max="200" bind:value={exposure} oninput={onExposureChange} class="lr-slider" />
+					<span class="val">{fmt(exposure)}</span>
+				</div>
+				<div class="slider-row">
+					<label for="s-contrast">Contrast</label>
+					<input id="s-contrast" type="range" min="-100" max="100" bind:value={contrast} oninput={onContrastChange} class="lr-slider" />
+					<span class="val">{fmt(contrast)}</span>
+				</div>
+				<div class="slider-row">
+					<label for="s-highlights">Highlights</label>
+					<input id="s-highlights" type="range" min="-100" max="100" bind:value={highlights} oninput={onHighlightsChange} class="lr-slider" />
+					<span class="val">{fmt(highlights)}</span>
+				</div>
+				<div class="slider-row">
+					<label for="s-shadows">Shadows</label>
+					<input id="s-shadows" type="range" min="-100" max="100" bind:value={shadows} oninput={onShadowsChange} class="lr-slider" />
+					<span class="val">{fmt(shadows)}</span>
+				</div>
+				<div class="slider-row">
+					<label for="s-whites">Whites</label>
+					<input id="s-whites" type="range" min="-100" max="100" bind:value={whites} oninput={onWhitesChange} class="lr-slider" />
+					<span class="val">{fmt(whites)}</span>
+				</div>
+				<div class="slider-row">
+					<label for="s-blacks">Blacks</label>
+					<input id="s-blacks" type="range" min="-100" max="100" bind:value={blacks} oninput={onBlacksChange} class="lr-slider" />
+					<span class="val">{fmt(blacks)}</span>
+				</div>
+				<div class="slider-row">
+					<label for="s-brightness">Brightness</label>
+					<input id="s-brightness" type="range" min="-100" max="100" bind:value={brightness} oninput={onBrightnessChange} class="lr-slider" />
+					<span class="val">{fmt(brightness)}</span>
 				</div>
 			</div>
 		{/if}
-	</div>
+	</section>
 
-	<!-- Tone Adjustments Group -->
-	<div class="rounded-lg border border-zinc-700/80 bg-zinc-900/40">
-		<button
-			class="flex w-full items-center justify-between p-4 text-left hover:bg-zinc-800/50 focus:ring-2 focus:ring-zinc-500/40 focus:outline-none focus:ring-inset"
-			onclick={() => toggleGroup('tone')}
-			type="button"
-		>
-			<span class="text-sm font-medium text-zinc-200">Tone</span>
-			<svg
-				class="h-5 w-5 text-zinc-500 transition-transform duration-200 {expandedGroups.tone
-					? 'rotate-180'
-					: ''}"
-				fill="none"
-				stroke="currentColor"
-				viewBox="0 0 24 24"
-			>
-				<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-			</svg>
+	<!-- ── COLOR ─────────────────────────────────────────── -->
+	<section class="lr-section">
+		<button class="section-header" onclick={() => sections.color = !sections.color} type="button">
+			<span>COLOR</span>
+			<svg class="chevron {sections.color ? 'open' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
 		</button>
-		{#if expandedGroups.tone}
-			<div class="border-t border-zinc-700/80 p-4">
-				<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-					<!-- Highlights -->
-					<div class="space-y-2">
-						<label for="highlights-slider" class="block text-sm font-medium text-zinc-400"
-							>Highlights</label
-						>
-						<div class="space-y-2">
-							<input
-								id="highlights-slider"
-								type="range"
-								min="-100"
-								max="100"
-								bind:value={highlights}
-								oninput={onHighlightsChange}
-								class="slider h-2 w-full cursor-pointer appearance-none rounded-lg bg-zinc-800"
-							/>
-							<div class="flex justify-between text-xs text-zinc-500">
-								<span>-100</span>
-								<span class="font-medium text-zinc-200">{highlights}</span>
-								<span>+100</span>
-							</div>
-						</div>
-					</div>
-
-					<!-- Shadows -->
-					<div class="space-y-2">
-						<label for="shadows-slider" class="block text-sm font-medium text-zinc-400"
-							>Shadows</label
-						>
-						<div class="space-y-2">
-							<input
-								id="shadows-slider"
-								type="range"
-								min="-100"
-								max="100"
-								bind:value={shadows}
-								oninput={onShadowsChange}
-								class="slider h-2 w-full cursor-pointer appearance-none rounded-lg bg-zinc-800"
-							/>
-							<div class="flex justify-between text-xs text-zinc-500">
-								<span>-100</span>
-								<span class="font-medium text-zinc-200">{shadows}</span>
-								<span>+100</span>
-							</div>
-						</div>
-					</div>
-
-					<!-- Whites -->
-					<div class="space-y-2">
-						<label for="whites-slider" class="block text-sm font-medium text-zinc-400">Whites</label
-						>
-						<div class="space-y-2">
-							<input
-								id="whites-slider"
-								type="range"
-								min="-100"
-								max="100"
-								bind:value={whites}
-								oninput={onWhitesChange}
-								class="slider h-2 w-full cursor-pointer appearance-none rounded-lg bg-zinc-800"
-							/>
-							<div class="flex justify-between text-xs text-zinc-500">
-								<span>-100</span>
-								<span class="font-medium text-zinc-200">{whites}</span>
-								<span>+100</span>
-							</div>
-						</div>
-					</div>
-
-					<!-- Blacks -->
-					<div class="space-y-2">
-						<label for="blacks-slider" class="block text-sm font-medium text-zinc-400">Blacks</label
-						>
-						<div class="space-y-2">
-							<input
-								id="blacks-slider"
-								type="range"
-								min="-100"
-								max="100"
-								bind:value={blacks}
-								oninput={onBlacksChange}
-								class="slider h-2 w-full cursor-pointer appearance-none rounded-lg bg-zinc-800"
-							/>
-							<div class="flex justify-between text-xs text-zinc-500">
-								<span>-100</span>
-								<span class="font-medium text-zinc-200">{blacks}</span>
-								<span>+100</span>
-							</div>
-						</div>
-					</div>
+		{#if sections.color}
+			<div class="sliders">
+				<!-- White balance preset dropdown -->
+				<div class="wb-row">
+					<label for="wb-preset" class="wb-label">White Balance</label>
+					<select
+						id="wb-preset"
+						class="wb-select"
+						onchange={(e) => applyWbPreset((e.currentTarget as HTMLSelectElement).value as WbPreset)}
+					>
+						{#each wbPresets as p}
+							<option value={p}>{wbLabels[p]}</option>
+						{/each}
+					</select>
+				</div>
+				<div class="slider-row">
+					<label for="s-temp">Temp</label>
+					<input id="s-temp" type="range" min="-100" max="100" bind:value={temperature} oninput={onImageUpdateImmediate} class="lr-slider lr-slider-temp" />
+					<span class="val">{fmt(temperature)}</span>
+				</div>
+				<div class="slider-row">
+					<label for="s-tint">Tint</label>
+					<input id="s-tint" type="range" min="-100" max="100" bind:value={tint} oninput={onImageUpdateImmediate} class="lr-slider lr-slider-tint" />
+					<span class="val">{fmt(tint)}</span>
+				</div>
+				<div class="slider-row">
+					<label for="s-vibrance">Vibrance</label>
+					<input id="s-vibrance" type="range" min="-100" max="100" bind:value={vibrance} oninput={onVibranceChange} class="lr-slider" />
+					<span class="val">{fmt(vibrance)}</span>
+				</div>
+				<div class="slider-row">
+					<label for="s-saturation">Saturation</label>
+					<input id="s-saturation" type="range" min="-100" max="100" bind:value={saturation} oninput={onSaturationChange} class="lr-slider" />
+					<span class="val">{fmt(saturation)}</span>
 				</div>
 			</div>
 		{/if}
-	</div>
+	</section>
 
-	<!-- Color Adjustments Group -->
-	<div class="rounded-lg border border-zinc-700/80 bg-zinc-900/40">
-		<button
-			class="flex w-full items-center justify-between p-4 text-left hover:bg-zinc-800/50 focus:ring-2 focus:ring-zinc-500/40 focus:outline-none focus:ring-inset"
-			onclick={() => toggleGroup('color')}
-			type="button"
-		>
-			<span class="text-sm font-medium text-zinc-200">Color</span>
-			<svg
-				class="h-5 w-5 text-zinc-500 transition-transform duration-200 {expandedGroups.color
-					? 'rotate-180'
-					: ''}"
-				fill="none"
-				stroke="currentColor"
-				viewBox="0 0 24 24"
-			>
-				<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-			</svg>
+	<!-- ── DETAIL ─────────────────────────────────────────── -->
+	<section class="lr-section">
+		<button class="section-header" onclick={() => sections.detail = !sections.detail} type="button">
+			<span>DETAIL</span>
+			{#if editorStore.imageAnalysis}
+				<span class="section-badge">
+					{editorStore.imageAnalysis.noiseScore > 0.35 ? 'NOISY' : editorStore.imageAnalysis.sharpnessScore < 0.3 ? 'SOFT' : ''}
+				</span>
+			{/if}
+			<svg class="chevron {sections.detail ? 'open' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
 		</button>
-		{#if expandedGroups.color}
-			<div class="border-t border-zinc-700/80 p-4">
-				<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-					<!-- Saturation -->
-					<div class="space-y-2">
-						<label for="saturation-slider" class="block text-sm font-medium text-zinc-400"
-							>Saturation</label
-						>
-						<div class="space-y-2">
-							<input
-								id="saturation-slider"
-								type="range"
-								min="-100"
-								max="100"
-								bind:value={saturation}
-								oninput={onSaturationChange}
-								class="slider h-2 w-full cursor-pointer appearance-none rounded-lg bg-zinc-800"
-							/>
-							<div class="flex justify-between text-xs text-zinc-500">
-								<span>-100</span>
-								<span class="font-medium text-zinc-200">{saturation}</span>
-								<span>+100</span>
-							</div>
-						</div>
-					</div>
-
-					<!-- Vibrance -->
-					<div class="space-y-2">
-						<label for="vibrance-slider" class="block text-sm font-medium text-zinc-400"
-							>Vibrance</label
-						>
-						<div class="space-y-2">
-							<input
-								id="vibrance-slider"
-								type="range"
-								min="-100"
-								max="100"
-								bind:value={vibrance}
-								oninput={onVibranceChange}
-								class="slider h-2 w-full cursor-pointer appearance-none rounded-lg bg-zinc-800"
-							/>
-							<div class="flex justify-between text-xs text-zinc-500">
-								<span>-100</span>
-								<span class="font-medium text-zinc-200">{vibrance}</span>
-								<span>+100</span>
-							</div>
-						</div>
-					</div>
-
-					<!-- Clarity -->
-					<div class="space-y-2">
-						<label for="clarity-slider" class="block text-sm font-medium text-zinc-400"
-							>Clarity</label
-						>
-						<div class="space-y-2">
-							<input
-								id="clarity-slider"
-								type="range"
-								min="-100"
-								max="100"
-								bind:value={clarity}
-								oninput={onClarityChange}
-								class="slider h-2 w-full cursor-pointer appearance-none rounded-lg bg-zinc-800"
-							/>
-							<div class="flex justify-between text-xs text-zinc-500">
-								<span>-100</span>
-								<span class="font-medium text-zinc-200">{clarity}</span>
-								<span>+100</span>
-							</div>
-						</div>
-					</div>
-
-					<!-- Dehaze -->
-					<div class="space-y-2">
-						<label for="dehaze-slider" class="block text-sm font-medium text-zinc-400">Dehaze</label
-						>
-						<div class="space-y-2">
-							<input
-								id="dehaze-slider"
-								type="range"
-								min="-100"
-								max="100"
-								bind:value={dehaze}
-								oninput={onDehazeChange}
-								class="slider h-2 w-full cursor-pointer appearance-none rounded-lg bg-zinc-800"
-							/>
-							<div class="flex justify-between text-xs text-zinc-500">
-								<span>-100</span>
-								<span class="font-medium text-zinc-200">{dehaze}</span>
-								<span>+100</span>
-							</div>
-						</div>
-					</div>
+		{#if sections.detail}
+			<div class="sliders">
+				<div class="slider-row">
+					<label for="s-sharpening">Sharpening</label>
+					<input id="s-sharpening" type="range" min="0" max="100" bind:value={sharpening} oninput={onSharpeningChange} class="lr-slider" />
+					<span class="val">{sharpening}</span>
+				</div>
+				<div class="slider-row">
+					<label for="s-noise-red">Noise Red.</label>
+					<input id="s-noise-red" type="range" min="0" max="100" bind:value={noiseReduction} oninput={onNoiseReductionChange} class="lr-slider" />
+					<span class="val">{noiseReduction}</span>
+				</div>
+				<div class="slider-row">
+					<label for="s-clarity">Clarity</label>
+					<input id="s-clarity" type="range" min="-100" max="100" bind:value={clarity} oninput={onClarityChange} class="lr-slider" />
+					<span class="val">{fmt(clarity)}</span>
+				</div>
+				<div class="slider-row">
+					<label for="s-dehaze">Dehaze</label>
+					<input id="s-dehaze" type="range" min="-100" max="100" bind:value={dehaze} oninput={onDehazeChange} class="lr-slider" />
+					<span class="val">{fmt(dehaze)}</span>
 				</div>
 			</div>
 		{/if}
-	</div>
+	</section>
 
-	<!-- Transform Group -->
-	<div class="rounded-lg border border-zinc-700/80 bg-zinc-900/40">
-		<button
-			class="flex w-full items-center justify-between p-4 text-left hover:bg-zinc-800/50 focus:ring-2 focus:ring-zinc-500/40 focus:outline-none focus:ring-inset"
-			onclick={() => toggleGroup('transform')}
-			type="button"
-		>
-			<span class="text-sm font-medium text-zinc-200">Transform</span>
-			<svg
-				class="h-5 w-5 text-zinc-500 transition-transform duration-200 {expandedGroups.transform
-					? 'rotate-180'
-					: ''}"
-				fill="none"
-				stroke="currentColor"
-				viewBox="0 0 24 24"
-			>
-				<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-			</svg>
+	<!-- ── TRANSFORM ─────────────────────────────────────── -->
+	<section class="lr-section">
+		<button class="section-header" onclick={() => sections.transform = !sections.transform} type="button">
+			<span>TRANSFORM</span>
+			<svg class="chevron {sections.transform ? 'open' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
 		</button>
-		{#if expandedGroups.transform}
-			<div class="border-t border-zinc-700/80 p-4">
-				<div class="max-w-sm">
-					<!-- Rotation -->
-					<div class="space-y-2">
-						<label for="rotation-slider" class="block text-sm font-medium text-zinc-400"
-							>Rotation</label
-						>
-						<div class="space-y-2">
-							<input
-								id="rotation-slider"
-								type="range"
-								min="0"
-								max="360"
-								bind:value={rotation}
-								oninput={onRotationChange}
-								class="slider h-2 w-full cursor-pointer appearance-none rounded-lg bg-zinc-800"
-							/>
-							<div class="flex justify-between text-xs text-zinc-500">
-								<span>0°</span>
-								<span class="font-medium text-zinc-200">{rotation}°</span>
-								<span>360°</span>
-							</div>
-						</div>
-					</div>
+		{#if sections.transform}
+			<div class="sliders">
+				<div class="slider-row">
+					<label for="s-rotation">Rotation</label>
+					<input id="s-rotation" type="range" min="0" max="360" bind:value={rotation} oninput={onRotationChange} class="lr-slider" />
+					<span class="val">{rotation}°</span>
 				</div>
 			</div>
 		{/if}
-	</div>
+	</section>
 
-	<!-- Reset All Button -->
-	<div class="flex justify-center border-t border-zinc-800 pt-4">
+	<!-- Reset -->
+	<div class="reset-row">
 		<button
-			class="rounded-md border border-zinc-600 bg-zinc-900 px-4 py-2 text-sm font-medium text-zinc-200 hover:bg-zinc-800 focus:ring-2 focus:ring-zinc-500/50 focus:ring-offset-2 focus:ring-offset-zinc-950 focus:outline-none"
+			class="reset-btn"
+			type="button"
 			onclick={() => {
-				exposure = 0;
-				brightness = 0;
-				contrast = 0;
-				highlights = 0;
-				shadows = 0;
-				whites = 0;
-				blacks = 0;
-				saturation = 0;
-				vibrance = 0;
-				clarity = 0;
-				dehaze = 0;
-				temperature = 0;
-				tint = 0;
-				rotation = 0;
-
-				// Trigger updates for all adjustments
-				onExposureChange();
-				onBrightnessChange();
-				onContrastChange();
-				onHighlightsChange();
-				onShadowsChange();
-				onWhitesChange();
-				onBlacksChange();
-				onSaturationChange();
-				onVibranceChange();
-				onClarityChange();
-				onDehazeChange();
-				onRotationChange();
+				exposure = 0; brightness = 0; contrast = 0; highlights = 0; shadows = 0;
+				whites = 0; blacks = 0; saturation = 0; vibrance = 0; clarity = 0;
+				dehaze = 0; temperature = 0; tint = 0; rotation = 0;
+				sharpening = 0; noiseReduction = 0;
 				onImageUpdateImmediate();
 			}}
-		>
-			Reset all adjustments
-		</button>
+		>Reset All</button>
 	</div>
 </div>
 
 <style>
-	.slider::-webkit-slider-thumb {
-		appearance: none;
-		height: 18px;
-		width: 18px;
-		border-radius: 50%;
-		background: #d4d4d8;
-		cursor: pointer;
-		border: 2px solid #18181b;
-		box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 2px 8px rgba(0, 0, 0, 0.35);
+	.panel {
+		height: 100%;
+		overflow-y: auto;
+		scrollbar-width: thin;
+		scrollbar-color: #444 transparent;
 	}
 
-	.slider::-moz-range-thumb {
-		height: 18px;
-		width: 18px;
-		border-radius: 50%;
-		background: #d4d4d8;
-		cursor: pointer;
-		border: 2px solid #18181b;
-		box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 2px 8px rgba(0, 0, 0, 0.35);
+	.hist-section {
+		padding: 8px 10px 6px;
+		border-bottom: 1px solid var(--lr-border);
 	}
+
+	.lr-section {
+		border-bottom: 1px solid var(--lr-border);
+	}
+
+	.section-header {
+		width: 100%;
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		padding: 8px 10px;
+		background: var(--lr-panel-header);
+		border: none;
+		cursor: pointer;
+		text-align: left;
+		color: var(--lr-text-bright);
+		font-size: 10px;
+		font-weight: 700;
+		letter-spacing: 0.1em;
+		transition: background 0.1s;
+	}
+	.section-header:hover { background: #333; }
+
+	.section-badge {
+		margin-left: auto;
+		font-size: 9px;
+		color: var(--lr-warning);
+		font-weight: 600;
+		margin-right: 4px;
+	}
+
+	.chevron {
+		width: 12px;
+		height: 12px;
+		margin-left: auto;
+		color: var(--lr-text-dim);
+		transition: transform 0.2s;
+		flex-shrink: 0;
+	}
+	.chevron.open { transform: rotate(180deg); }
+
+	.sliders {
+		padding: 8px 10px 10px;
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		background: var(--lr-section);
+	}
+
+	.slider-row {
+		display: grid;
+		grid-template-columns: 72px 1fr 36px;
+		align-items: center;
+		gap: 8px;
+	}
+
+	.slider-row label {
+		font-size: 11px;
+		color: var(--lr-text);
+		white-space: nowrap;
+		text-align: right;
+	}
+
+	.val {
+		font-size: 10px;
+		color: var(--lr-text-bright);
+		text-align: right;
+		font-variant-numeric: tabular-nums;
+		min-width: 30px;
+	}
+
+	.wb-row {
+		display: grid;
+		grid-template-columns: 72px 1fr;
+		align-items: center;
+		gap: 8px;
+		margin-bottom: 2px;
+	}
+	.wb-label {
+		font-size: 11px;
+		color: var(--lr-text);
+		text-align: right;
+	}
+	.wb-select {
+		background: #111;
+		border: 1px solid var(--lr-border);
+		border-radius: 3px;
+		color: var(--lr-text-bright);
+		font-size: 11px;
+		padding: 3px 5px;
+		outline: none;
+		cursor: pointer;
+	}
+	.wb-select:focus { border-color: var(--lr-accent-dim); }
+
+	.reset-row {
+		padding: 10px;
+		display: flex;
+		justify-content: center;
+	}
+	.reset-btn {
+		background: none;
+		border: 1px solid var(--lr-border-light);
+		color: var(--lr-text-dim);
+		border-radius: 3px;
+		padding: 5px 16px;
+		font-size: 11px;
+		cursor: pointer;
+		transition: color 0.1s, border-color 0.1s;
+	}
+	.reset-btn:hover { color: var(--lr-text-bright); border-color: var(--lr-text-dim); }
 </style>

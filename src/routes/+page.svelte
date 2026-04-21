@@ -1,29 +1,22 @@
 <script lang="ts">
 	import FileUpload from '$lib/components/FileUpload.svelte';
-	import Button from '$lib/components/Button.svelte';
 	import Header from '$lib/components/Header.svelte';
-	import Footer from '$lib/components/Footer.svelte';
 	import PhotoCanvas from '$lib/components/PhotoCanvas.svelte';
 	import ToolsPanel from '$lib/components/ToolsPanel.svelte';
-	import FeaturesSection from '$lib/sections/FeaturesSection.svelte';
-	import HowItWorksSection from '$lib/sections/HowItWorksSection.svelte';
-	import PhotoEditingUseCasesSection from '$lib/sections/PhotoEditingUseCasesSection.svelte';
-	import SupportedFormatsSection from '$lib/sections/SupportedFormatsSection.svelte';
-	import PhotoEditingTipsSection from '$lib/sections/PhotoEditingTipsSection.svelte';
-	import FAQSection from '$lib/sections/FAQSection.svelte';
 	import { createPhotoEditorStore } from '$lib/stores/photoEditor.svelte.js';
 	import { setupCanvas, drawImage, downloadImage } from '$lib/utils/canvasUtils.js';
 	import { applyFilters, loadImage } from '$lib/utils/imageProcessing.js';
 
-	// Create the photo editor store
+	type FilterType =
+		| 'none' | 'grayscale' | 'sepia' | 'invert' | 'vintage' | 'cool' | 'warm'
+		| 'dramatic' | 'soft' | 'vivid' | 'noir' | 'sunset' | 'arctic' | 'emerald'
+		| 'rose' | 'cyberpunk';
+
 	const store = createPhotoEditorStore();
 
-	// Main image handling functions
 	async function handleFileUpload(files: File[]) {
 		const file = files[0];
-		if (file) {
-			await handleImageLoad(file);
-		}
+		if (file) await handleImageLoad(file);
 	}
 
 	async function handleImageLoad(file: File) {
@@ -31,8 +24,6 @@
 			const image = await loadImage(file);
 			store.setImage(image);
 			store.setShowControls(true);
-
-			// Use setTimeout to ensure DOM has updated with the new canvas element
 			setTimeout(async () => {
 				await setupCanvas(store, () => drawImageWrapper());
 			}, 0);
@@ -41,7 +32,6 @@
 		}
 	}
 
-	// Wrapper functions for store integration
 	function drawImageWrapper() {
 		drawImage(store, () => applyFilters(store));
 	}
@@ -54,14 +44,8 @@
 		drawImageWrapper();
 	}
 
-	// Drawing functionality is now handled directly in PhotoCanvas component
-
-	// Control handlers
 	function handleReset() {
-		// Ensure drawing mode is disabled to prevent event conflicts
-		if (store.drawingMode) {
-			store.setDrawingMode(false);
-		}
+		if (store.drawingMode) store.setDrawingMode(false);
 		store.reset();
 		drawImageWrapper();
 	}
@@ -75,30 +59,10 @@
 	}
 
 	function handleUndo() {
-		if (store.undo()) {
-			// No need to redraw since undo restores canvas directly
-		}
+		store.undo();
 	}
 
-	function handleFilterChange(
-		filter:
-			| 'none'
-			| 'grayscale'
-			| 'sepia'
-			| 'invert'
-			| 'vintage'
-			| 'cool'
-			| 'warm'
-			| 'dramatic'
-			| 'soft'
-			| 'vivid'
-			| 'noir'
-			| 'sunset'
-			| 'arctic'
-			| 'emerald'
-			| 'rose'
-			| 'cyberpunk'
-	) {
+	function handleFilterChange(filter: FilterType) {
 		store.setActiveFilter(filter);
 		updateImageImmediate();
 	}
@@ -109,88 +73,75 @@
 </script>
 
 <svelte:head>
-	<title>ArtimusAi — Darkroom-style photo editor with AI-assisted sliders</title>
-	<meta
-		name="description"
-		content="ArtimusAi: a premium dark-mode photo editor in your browser. Adjust tone and color like a darkroom, optional AI assist suggests slider values from your prompt plus image stats. JPG, PNG, WebP, GIF."
-	/>
-	<meta
-		name="keywords"
-		content="ArtimusAi, photo editor, AI photo edit, sliders, exposure, contrast, browser editor, local processing"
-	/>
+	<title>ArtimusAi — AI-Powered Photo Editor</title>
+	<meta name="description" content="ArtimusAi: Professional dark-mode photo editor with smart AI analysis. Auto-detects lighting issues, noise, sharpness, and scene type to apply intelligent handcrafted corrections." />
+	<link rel="preconnect" href="https://fonts.googleapis.com" />
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
 	{#if store.drawingMode}
-		<!-- Prevent zooming when drawing on mobile -->
-		<meta
-			name="viewport"
-			content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"
-		/>
+		<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
 	{/if}
 </svelte:head>
 
-<div class="min-h-screen bg-[#070708] text-zinc-200">
+<div class="app-shell">
 	<Header />
 
-	<!-- Main Content -->
-	<main class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-		{#if !store.showControls}
-			<!-- Hero Section -->
-			<div class="py-12">
-				<div class="mb-12 text-center">
-					<p class="mb-3 text-xs font-medium tracking-[0.2em] text-zinc-500 uppercase">ArtimusAi</p>
-					<h1 class="mb-4 text-2xl font-semibold tracking-tight text-zinc-100 sm:text-4xl md:text-5xl">
-						Darkroom editing, in the browser
-					</h1>
-					<p class="mx-auto max-w-2xl text-base text-zinc-400 sm:text-lg">
-						Tone, color, and filters with a focused layout. Optional AI assist reads compact image
-						stats and returns slider JSON—no pixel upload for the assist path.
-					</p>
+	{#if !store.showControls}
+		<!-- ── Landing / Upload ─────────────────────────────── -->
+		<div class="landing">
+			<div class="landing-inner">
+				<p class="landing-sup">ArtimusAi</p>
+				<h1 class="landing-title">Professional photo editing,<br/>powered by smart AI analysis</h1>
+				<p class="landing-sub">
+					Upload a photo. Our AI will deeply analyze lighting, noise, sharpness,<br/>
+					skin tones, and scene type — then apply handcrafted corrections.
+				</p>
+
+				<div class="upload-area">
+					<FileUpload onUpload={handleFileUpload} />
 				</div>
 
-				<div class="mx-auto max-w-2xl">
-					<FileUpload onUpload={handleFileUpload} class="mb-8" />
+				<div class="feature-pills">
+					<span class="pill">🔍 Deep Image Analysis</span>
+					<span class="pill">🎨 Scene-Aware AI</span>
+					<span class="pill">📊 Live Histogram</span>
+					<span class="pill">🔇 Noise Reduction</span>
+					<span class="pill">✨ Smart Sharpening</span>
+					<span class="pill">🔒 Local Processing</span>
 				</div>
-
-				<!-- New comprehensive content sections -->
-				<FeaturesSection />
-				<HowItWorksSection />
-				<PhotoEditingUseCasesSection />
-				<SupportedFormatsSection />
-				<PhotoEditingTipsSection />
-				<FAQSection />
 			</div>
-		{:else}
-			<!-- Editor Interface -->
-			<div
-				class="mb-4 flex flex-col gap-3 border-b border-zinc-800/80 pb-4 sm:flex-row sm:items-center sm:justify-between"
-			>
-				<h2 class="text-lg font-medium tracking-tight text-zinc-100 sm:text-xl">Develop</h2>
-				<div class="flex flex-wrap gap-2">
-					<Button variant="secondary" size="sm" onclick={handleReset} type="button">Reset</Button>
-					<Button variant="primary" size="sm" onclick={handleDownload} type="button">
-						<svg class="mr-1 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-							<path
-								stroke-linecap="round"
-								stroke-linejoin="round"
-								stroke-width="2"
-								d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
-							/>
-						</svg>
-						Download
-					</Button>
-					<Button variant="outline" size="sm" onclick={handleNewImage} type="button"
-						>Upload New Photo</Button
-					>
+		</div>
+	{:else}
+		<!-- ── Editor Layout ─────────────────────────────────── -->
+		<div class="editor-layout">
+			<!-- Toolbar -->
+			<div class="editor-toolbar">
+				<div class="toolbar-left">
+					<button class="tb-btn" onclick={handleNewImage} type="button" id="btn-new-image">
+						<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+						New Image
+					</button>
+					<button class="tb-btn" onclick={handleReset} type="button" id="btn-reset">
+						Reset
+					</button>
+				</div>
+				<div class="toolbar-right">
+					<button class="tb-btn tb-primary" onclick={handleDownload} type="button" id="btn-download">
+						<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+						Export
+					</button>
 				</div>
 			</div>
 
-			<div class="flex flex-col gap-4 lg:flex-row lg:items-stretch lg:gap-0">
-				<!-- Canvas -->
-				<div class="min-w-0 flex-1 lg:border-r lg:border-zinc-800/80 lg:pr-4">
+			<!-- Main 2-column: canvas + right panel -->
+			<div class="editor-main">
+				<!-- Canvas area -->
+				<div class="canvas-area">
 					<PhotoCanvas {store} onCanvasMount={(canvas) => store.setCanvas(canvas)} />
 				</div>
 
-				<!-- Tools panel -->
-				<aside class="w-full shrink-0 lg:w-[min(100%,28rem)] lg:pl-4">
+				<!-- Right Panel -->
+				<aside class="right-panel">
 					<ToolsPanel
 						bind:brightness={store.brightness}
 						bind:contrast={store.contrast}
@@ -206,6 +157,8 @@
 						bind:dehaze={store.dehaze}
 						bind:temperature={store.temperature}
 						bind:tint={store.tint}
+						bind:sharpening={store.sharpening}
+						bind:noiseReduction={store.noiseReduction}
 						editorStore={store}
 						onImageUpdateImmediate={updateImageImmediate}
 						activeFilter={store.activeFilter}
@@ -225,13 +178,164 @@
 						onBlacksChange={updateImage}
 						onClarityChange={updateImage}
 						onDehazeChange={updateImage}
+						onSharpeningChange={updateImage}
+						onNoiseReductionChange={updateImage}
 						onFilterChange={handleFilterChange}
 						onDrawingModeToggle={handleDrawingModeToggle}
 					/>
 				</aside>
 			</div>
-		{/if}
-	</main>
-
-	<Footer />
+		</div>
+	{/if}
 </div>
+
+<style>
+	:global(html, body) {
+		height: 100%;
+		overflow: hidden;
+	}
+
+	.app-shell {
+		display: flex;
+		flex-direction: column;
+		height: 100vh;
+		background: var(--lr-bg);
+		overflow: hidden;
+	}
+
+	/* ── Landing ─────────────────────────────────────────── */
+	.landing {
+		flex: 1;
+		overflow-y: auto;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		padding: 32px 16px;
+	}
+	.landing-inner {
+		max-width: 560px;
+		width: 100%;
+		text-align: center;
+	}
+	.landing-sup {
+		font-size: 11px;
+		font-weight: 600;
+		letter-spacing: 0.2em;
+		color: var(--lr-accent);
+		text-transform: uppercase;
+		margin-bottom: 14px;
+	}
+	.landing-title {
+		font-size: 28px;
+		font-weight: 600;
+		color: #e0e0e0;
+		line-height: 1.3;
+		margin-bottom: 14px;
+		letter-spacing: -0.02em;
+	}
+	.landing-sub {
+		font-size: 13px;
+		color: #666;
+		line-height: 1.6;
+		margin-bottom: 32px;
+	}
+	.upload-area {
+		margin-bottom: 24px;
+	}
+	.feature-pills {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		justify-content: center;
+	}
+	.pill {
+		font-size: 11px;
+		color: #888;
+		background: #222;
+		border: 1px solid #333;
+		border-radius: 20px;
+		padding: 4px 12px;
+	}
+
+	/* ── Editor ──────────────────────────────────────────── */
+	.editor-layout {
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+		min-height: 0;
+		overflow: hidden;
+	}
+
+	.editor-toolbar {
+		height: 34px;
+		background: #161616;
+		border-bottom: 1px solid #2a2a2a;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 0 10px;
+		flex-shrink: 0;
+	}
+
+	.toolbar-left,
+	.toolbar-right {
+		display: flex;
+		gap: 4px;
+	}
+
+	.tb-btn {
+		display: flex;
+		align-items: center;
+		gap: 5px;
+		background: #222;
+		border: 1px solid #333;
+		color: #aaa;
+		border-radius: 3px;
+		padding: 3px 10px;
+		font-size: 11px;
+		cursor: pointer;
+		transition: color 0.1s, border-color 0.1s;
+	}
+	.tb-btn:hover { color: #d0d0d0; border-color: #555; }
+	.tb-primary {
+		background: var(--lr-accent);
+		border-color: var(--lr-accent);
+		color: #1a1a1a;
+		font-weight: 600;
+	}
+	.tb-primary:hover { background: #d9b85c; border-color: #d9b85c; color: #111; }
+
+	.editor-main {
+		flex: 1;
+		display: flex;
+		min-height: 0;
+		overflow: hidden;
+	}
+
+	.canvas-area {
+		flex: 1;
+		min-width: 0;
+		background: #111;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		overflow: hidden;
+		position: relative;
+	}
+
+	.right-panel {
+		width: 280px;
+		flex-shrink: 0;
+		display: flex;
+		flex-direction: column;
+		overflow: hidden;
+		border-left: 1px solid #2a2a2a;
+		background: var(--lr-panel);
+	}
+
+	/* Responsive: stack on mobile */
+	@media (max-width: 768px) {
+		.editor-main { flex-direction: column; }
+		.right-panel { width: 100%; height: 50vh; border-left: none; border-top: 1px solid #2a2a2a; }
+	}
+</style>

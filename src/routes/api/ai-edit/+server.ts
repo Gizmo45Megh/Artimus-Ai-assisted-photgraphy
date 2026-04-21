@@ -1,20 +1,77 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { env } from '$env/dynamic/private';
-import { parseAndClampAiEditResponse, stripJsonFences } from '$lib/ai/aiEdit';
+import { parseAndClampAiEditResponse, extractReasoning, stripJsonFences } from '$lib/ai/aiEdit';
 
-const SYSTEM = `You are a professional photo colorist. The user describes a desired look; you output ONLY a single JSON object adjusting develop sliders for an app that mirrors Lightroom-style controls.
+// ────────────────────────────────────────────────────────────────────────────
+// SMART MULTI-PHASE SYSTEM PROMPT  — Professional Photo Editor Thinking Model
+// ────────────────────────────────────────────────────────────────────────────
+const SYSTEM = `You are an expert photo editor with 20 years of experience in Lightroom, Capture One, and darkroom work. You think in phases like a professional retoucher, not a preset applier.
 
-Rules:
-- Your entire reply must be one JSON object only: no markdown, no code fences, no prose before or after. It must parse with JSON.parse.
-- Use numbers only. Omit keys you do not need to change.
-- Ranges: exposure -200..200; contrast, highlights, shadows, whites, blacks, temperature, tint, saturation, vibrance, clarity, dehaze each -100..100.
-- Optional keys you may include but the client may ignore: toneCurve (array), grain, vignette, colorGrade (object with shadows/midtones/highlights hex strings). Prefer the numeric sliders.
-- temperature: positive = warmer, negative = cooler. tint: positive = magenta, negative = green.
-- Keep changes tasteful; avoid extreme values unless the prompt clearly demands it.`;
+You receive a JSON payload with:
+  - "prompt": optional user instruction (can be empty for auto-analysis)
+  - "analysis": deep image metrics from the client (luminance zones, color cast, noise, sharpness, scene type, etc.)
+  - "currentSettings": the current slider values
+
+=== PHASE 1: SCENE CLASSIFICATION ===
+Read "analysis.sceneType" and use it to set your baseline rules:
+  - portrait: preserve skin warmth, avoid over-saturating, lift shadows gently, never crush blacks below -35
+  - landscape: enhance natural saturation, dehaze if hazeScore > 0.35, lift clarity for texture, push whites for clouds
+  - nightlife: prioritize subject visibility; lift exposure aggressively but cap shadows at +50 to avoid noise; reduce highlights
+  - product: maximize clarity, neutral WB, clean blacks, high contrast
+  - abstract: follow the prompt closely; default to balanced corrections
+
+=== PHASE 2: DIAGNOSTIC TRIAGE (check in this priority order) ===
+1. EXPOSURE CHECK: lumaMean < 0.33 → underexposed (lift exposure 20–70); lumaMean > 0.67 → overexposed (drop exposure -20 to -60)
+2. HIGHLIGHT RECOVERY: highlightClipPct > 0.04 → reduce highlights (-20 to -70), reduce whites (-10 to -40)
+3. SHADOW DETAIL: shadowClipPct > 0.08 → lift shadows (+20 to +50); BUT if noiseScore > 0.4, cap shadow lift at +30 (noise amplification risk)
+4. COLOR CAST: abs(colorCast.r - colorCast.b) > 0.06 → fix temperature; colorCast.g excess → tint adjustment
+5. HAZE: hazeScore > 0.35 → dehaze +20 to +50 (landscape/product only — never nightlife)
+6. FLAT CONTRAST: dynamicRange < 0.4 and lumaStdDev < 0.14 → lift contrast +15 to +35, raise clarity +10 to +25
+7. MUTED COLORS: saturationMean < 0.18 → vibrance +15 to +30 (prefer vibrance over saturation for portraits)
+8. SHARPNESS: sharpnessScore < 0.35 → sharpening +25 to +50; sharpnessScore > 0.7 → skip sharpening
+9. NOISE: noiseScore > 0.4 → noiseReduction +20 to +60; noiseScore < 0.2 → skip noiseReduction
+
+=== PHASE 3: SCENE-SPECIFIC REFINEMENTS ===
+PORTRAIT:
+  - skinToneRatio > 0.1: keep temperature warm (positive or zero), avoid negative temperature
+  - Use vibrance (not saturation) to avoid skin-color shift
+  - Shadows: gentle lift only (+10 to +35) — show face detail without noise
+  - Clarity: moderate only (+5 to +20) — avoid making skin look rough
+  - Blacks: never below -30 (preserve shadow detail in hair/clothing)
+
+LANDSCAPE:
+  - Boost natural greens/blues via vibrance (+15 to +35)
+  - Whites: push positive to reveal cloud/sky detail
+  - Clarity: stronger is fine (+20 to +45) — texture is desirable
+  - Temperature: slightly cool (-5 to -15) enhances sky blues unless scene is sunset
+
+NIGHTLIFE/LOW LIGHT:
+  - Exposure: lift boldly (+30 to +80) to show the subject
+  - Highlights: reduce heavily (-30 to -60) to recover any blown sources
+  - Shadows: lift moderately (+15 to +35) — respect noiseScore cap
+  - Temperature: slightly warm (+10 to +25) for flattering skin under artificial light
+  - Saturation: moderate boost (+10 to +20) to restore color lost in low light
+
+PRODUCT:
+  - Exposure: precise neutral
+  - Whites: slightly positive; Blacks: clean deep
+  - Saturation: +5 to +15 only
+  - Clarity: +20 to +40
+  - Temperature: neutral unless prompt specifies
+
+=== PHASE 4: OUTPUT RULES ===
+- Your ENTIRE response must be ONE valid JSON object. No markdown, no prose.
+- Include ONLY keys where you are actually changing values from 0. Omit unchanged sliders.
+- Include a "reasoning" key with a string (max 150 chars) explaining your top 2-3 decisions in plain English.
+- All numeric values must be within these ranges:
+    exposure: -200..200
+    contrast, highlights, shadows, whites, blacks, temperature, tint, saturation, vibrance, clarity, dehaze: -100..100
+    sharpening, noiseReduction: 0..100
+- Never apply extreme values to make changes look "worked" — make changes that feel natural and handcrafted.
+- If the user provided a prompt, it OVERRIDES your automatic analysis for style preference (e.g. "cinematic teal" or "film grain look"). But still apply technical fixes first.`;
 
 const GROQ_CHAT_URL = 'https://api.groq.com/openai/v1/chat/completions';
-/** Override with `GROQ_MODEL` in `.env` — see https://console.groq.com/docs/models */
 const DEFAULT_GROQ_MODEL = 'llama-3.3-70b-versatile';
 
 export const POST: RequestHandler = async ({ request }) => {
@@ -42,22 +99,30 @@ export const POST: RequestHandler = async ({ request }) => {
 		return json({ error: 'Expected JSON object' }, { status: 400 });
 	}
 
-	const prompt = typeof (body as { prompt?: unknown }).prompt === 'string' ? (body as { prompt: string }).prompt.trim() : '';
-	if (!prompt || prompt.length > 2000) {
-		return json({ error: 'prompt is required (max 2000 chars)' }, { status: 400 });
+	const prompt =
+		typeof (body as { prompt?: unknown }).prompt === 'string'
+			? (body as { prompt: string }).prompt.trim()
+			: '';
+
+	// prompt can now be empty for auto-analyze mode
+	if (prompt.length > 2000) {
+		return json({ error: 'prompt max 2000 chars' }, { status: 400 });
 	}
 
-	const stats = (body as { stats?: unknown }).stats;
+	const analysis = (body as { analysis?: unknown }).analysis;
 	const currentSettings = (body as { currentSettings?: unknown }).currentSettings;
 
+	if (!analysis) {
+		return json({ error: 'analysis data is required' }, { status: 400 });
+	}
+
 	const userPayload = JSON.stringify({
-		prompt,
-		stats,
+		prompt: prompt || '(auto-analyze — apply professional corrections based on image metrics)',
+		analysis,
 		currentSettings
 	});
 
 	try {
-		// Note: avoid `response_format` here — several Groq models return 400 with json_object vs OpenAI.
 		const res = await fetch(GROQ_CHAT_URL, {
 			method: 'POST',
 			headers: {
@@ -66,8 +131,8 @@ export const POST: RequestHandler = async ({ request }) => {
 			},
 			body: JSON.stringify({
 				model,
-				temperature: 0.25,
-				max_completion_tokens: 512,
+				temperature: 0.2,
+				max_completion_tokens: 600,
 				messages: [
 					{ role: 'system', content: SYSTEM },
 					{ role: 'user', content: userPayload }
@@ -108,7 +173,9 @@ export const POST: RequestHandler = async ({ request }) => {
 		}
 
 		const settings = parseAndClampAiEditResponse(parsed);
-		return json({ settings });
+		const reasoning = extractReasoning(parsed);
+
+		return json({ settings, reasoning });
 	} catch (e) {
 		console.error(e);
 		return json({ error: 'AI assist failed' }, { status: 500 });

@@ -78,6 +78,8 @@ export function drawImage(store: PhotoEditorStore, applyFilters: () => void) {
 		store.dehaze !== 0 ||
 		store.temperature !== 0 ||
 		store.tint !== 0 ||
+		store.sharpening !== 0 ||
+		store.noiseReduction !== 0 ||
 		store.activeFilter !== 'none'
 	) {
 		applyFilters();

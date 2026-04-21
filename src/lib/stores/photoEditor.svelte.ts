@@ -1,3 +1,5 @@
+import type { ImageAnalysis } from '$lib/utils/imageAnalysis.js';
+
 export function createPhotoEditorStore() {
 	// Core canvas references
 	let canvas = $state<HTMLCanvasElement | null>(null);
@@ -19,6 +21,8 @@ export function createPhotoEditorStore() {
 	let dehaze = $state(0);
 	let temperature = $state(0);
 	let tint = $state(0);
+	let sharpening = $state(0);
+	let noiseReduction = $state(0);
 	let showControls = $state(false);
 
 	// Drawing state
@@ -47,236 +51,117 @@ export function createPhotoEditorStore() {
 		| 'cyberpunk'
 	>('none');
 
+	// AI analysis state
+	let imageAnalysis = $state<ImageAnalysis | null>(null);
+	let aiReasoning = $state('');
+
 	// Undo history
 	const undoHistory = $state<ImageData[]>([]);
-	const maxHistorySize = $state(20); // Keep last 20 states
+	const maxHistorySize = $state(20);
 
 	// Debouncing
 	let updateTimeout: ReturnType<typeof setTimeout> | null = null;
 
 	return {
 		// Direct property access (used in templates)
-		get canvas() {
-			return canvas;
-		},
-		get ctx() {
-			return ctx;
-		},
-		get image() {
-			return image;
-		},
-		get showControls() {
-			return showControls;
-		},
-		get isDrawing() {
-			return isDrawing;
-		},
-		get drawingMode() {
-			return drawingMode;
-		},
-		get activeFilter() {
-			return activeFilter;
-		},
+		get canvas() { return canvas; },
+		get ctx() { return ctx; },
+		get image() { return image; },
+		get showControls() { return showControls; },
+		get isDrawing() { return isDrawing; },
+		get drawingMode() { return drawingMode; },
+		get activeFilter() { return activeFilter; },
+		get imageAnalysis() { return imageAnalysis; },
+		get aiReasoning() { return aiReasoning; },
 
-		// Bindable properties for sliders
-		get brightness() {
-			return brightness;
-		},
-		set brightness(value: number) {
-			brightness = value;
-		},
-		get contrast() {
-			return contrast;
-		},
-		set contrast(value: number) {
-			contrast = value;
-		},
-		get rotation() {
-			return rotation;
-		},
-		set rotation(value: number) {
-			rotation = value;
-		},
-		get saturation() {
-			return saturation;
-		},
-		set saturation(value: number) {
-			saturation = value;
-		},
-		get vibrance() {
-			return vibrance;
-		},
-		set vibrance(value: number) {
-			vibrance = value;
-		},
-		get exposure() {
-			return exposure;
-		},
-		set exposure(value: number) {
-			exposure = value;
-		},
-		get highlights() {
-			return highlights;
-		},
-		set highlights(value: number) {
-			highlights = value;
-		},
-		get shadows() {
-			return shadows;
-		},
-		set shadows(value: number) {
-			shadows = value;
-		},
-		get whites() {
-			return whites;
-		},
-		set whites(value: number) {
-			whites = value;
-		},
-		get blacks() {
-			return blacks;
-		},
-		set blacks(value: number) {
-			blacks = value;
-		},
-		get clarity() {
-			return clarity;
-		},
-		set clarity(value: number) {
-			clarity = value;
-		},
-		get dehaze() {
-			return dehaze;
-		},
-		set dehaze(value: number) {
-			dehaze = value;
-		},
-		get temperature() {
-			return temperature;
-		},
-		set temperature(value: number) {
-			temperature = value;
-		},
-		get tint() {
-			return tint;
-		},
-		set tint(value: number) {
-			tint = value;
-		},
-		get brushSize() {
-			return brushSize;
-		},
-		set brushSize(value: number) {
-			brushSize = value;
-		},
-		get brushColor() {
-			return brushColor;
-		},
-		set brushColor(value: string) {
-			brushColor = value;
-		},
+		// Bindable slider properties
+		get brightness() { return brightness; },
+		set brightness(v: number) { brightness = v; },
+		get contrast() { return contrast; },
+		set contrast(v: number) { contrast = v; },
+		get rotation() { return rotation; },
+		set rotation(v: number) { rotation = v; },
+		get saturation() { return saturation; },
+		set saturation(v: number) { saturation = v; },
+		get vibrance() { return vibrance; },
+		set vibrance(v: number) { vibrance = v; },
+		get exposure() { return exposure; },
+		set exposure(v: number) { exposure = v; },
+		get highlights() { return highlights; },
+		set highlights(v: number) { highlights = v; },
+		get shadows() { return shadows; },
+		set shadows(v: number) { shadows = v; },
+		get whites() { return whites; },
+		set whites(v: number) { whites = v; },
+		get blacks() { return blacks; },
+		set blacks(v: number) { blacks = v; },
+		get clarity() { return clarity; },
+		set clarity(v: number) { clarity = v; },
+		get dehaze() { return dehaze; },
+		set dehaze(v: number) { dehaze = v; },
+		get temperature() { return temperature; },
+		set temperature(v: number) { temperature = v; },
+		get tint() { return tint; },
+		set tint(v: number) { tint = v; },
+		get sharpening() { return sharpening; },
+		set sharpening(v: number) { sharpening = v; },
+		get noiseReduction() { return noiseReduction; },
+		set noiseReduction(v: number) { noiseReduction = v; },
+		get brushSize() { return brushSize; },
+		set brushSize(v: number) { brushSize = v; },
+		get brushColor() { return brushColor; },
+		set brushColor(v: string) { brushColor = v; },
 
-		// Only include setters that are actually used
-		setCanvas: (newCanvas: HTMLCanvasElement) => {
-			canvas = newCanvas;
-		},
-		setCtx: (newCtx: CanvasRenderingContext2D) => {
-			ctx = newCtx;
-		},
-		setImage: (newImage: HTMLImageElement) => {
-			image = newImage;
-		},
-		setShowControls: (value: boolean) => {
-			showControls = value;
-		},
-		setIsDrawing: (value: boolean) => {
-			isDrawing = value;
-		},
-		setDrawingMode: (value: boolean) => {
-			drawingMode = value;
-		},
+		// Setters
+		setCanvas: (c: HTMLCanvasElement) => { canvas = c; },
+		setCtx: (c: CanvasRenderingContext2D) => { ctx = c; },
+		setImage: (img: HTMLImageElement) => { image = img; },
+		setShowControls: (v: boolean) => { showControls = v; },
+		setIsDrawing: (v: boolean) => { isDrawing = v; },
+		setDrawingMode: (v: boolean) => { drawingMode = v; },
+		setImageAnalysis: (a: ImageAnalysis | null) => { imageAnalysis = a; },
+		setAiReasoning: (r: string) => { aiReasoning = r; },
 		setActiveFilter: (
 			filter:
-				| 'none'
-				| 'grayscale'
-				| 'sepia'
-				| 'invert'
-				| 'vintage'
-				| 'cool'
-				| 'warm'
-				| 'dramatic'
-				| 'soft'
-				| 'vivid'
-				| 'noir'
-				| 'sunset'
-				| 'arctic'
-				| 'emerald'
-				| 'rose'
-				| 'cyberpunk'
-		) => {
-			activeFilter = filter;
-		},
+				| 'none' | 'grayscale' | 'sepia' | 'invert' | 'vintage' | 'cool'
+				| 'warm' | 'dramatic' | 'soft' | 'vivid' | 'noir' | 'sunset'
+				| 'arctic' | 'emerald' | 'rose' | 'cyberpunk'
+		) => { activeFilter = filter; },
 
 		// Utility methods
 		reset: () => {
-			brightness = 0;
-			contrast = 0;
-			rotation = 0;
-			saturation = 0;
-			vibrance = 0;
-			exposure = 0;
-			highlights = 0;
-			shadows = 0;
-			whites = 0;
-			blacks = 0;
-			clarity = 0;
-			dehaze = 0;
-			temperature = 0;
-			tint = 0;
+			brightness = 0; contrast = 0; rotation = 0; saturation = 0; vibrance = 0;
+			exposure = 0; highlights = 0; shadows = 0; whites = 0; blacks = 0;
+			clarity = 0; dehaze = 0; temperature = 0; tint = 0;
+			sharpening = 0; noiseReduction = 0;
 			activeFilter = 'none';
-			// Don't change drawingMode - let tab switching logic handle it
+			aiReasoning = '';
 			undoHistory.length = 0;
 		},
 
 		newImage: () => {
 			showControls = false;
-			brightness = 0;
-			contrast = 0;
-			rotation = 0;
-			saturation = 0;
-			vibrance = 0;
-			exposure = 0;
-			highlights = 0;
-			shadows = 0;
-			whites = 0;
-			blacks = 0;
-			clarity = 0;
-			dehaze = 0;
-			temperature = 0;
-			tint = 0;
+			brightness = 0; contrast = 0; rotation = 0; saturation = 0; vibrance = 0;
+			exposure = 0; highlights = 0; shadows = 0; whites = 0; blacks = 0;
+			clarity = 0; dehaze = 0; temperature = 0; tint = 0;
+			sharpening = 0; noiseReduction = 0;
 			activeFilter = 'none';
 			drawingMode = false;
-			ctx = null;
-			image = null;
+			ctx = null; image = null;
+			imageAnalysis = null; aiReasoning = '';
 			undoHistory.length = 0;
 		},
 
 		// Undo functionality
 		saveState: () => {
 			if (!ctx || !canvas) return;
-
 			const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
 			undoHistory.push(imageData);
-
-			// Limit history size
-			if (undoHistory.length > maxHistorySize) {
-				undoHistory.shift();
-			}
+			if (undoHistory.length > maxHistorySize) undoHistory.shift();
 		},
 
 		undo: () => {
 			if (!ctx || !canvas || undoHistory.length === 0) return false;
-
 			const previousState = undoHistory.pop();
 			if (previousState) {
 				ctx.putImageData(previousState, 0, 0);
@@ -285,16 +170,11 @@ export function createPhotoEditorStore() {
 			return false;
 		},
 
-		clearHistory: () => {
-			undoHistory.length = 0;
-		},
+		clearHistory: () => { undoHistory.length = 0; },
 
-		// Debounced update
 		scheduleUpdate: (callback: () => void) => {
-			if (updateTimeout) {
-				clearTimeout(updateTimeout);
-			}
-			updateTimeout = setTimeout(callback, 16); // ~60fps
+			if (updateTimeout) clearTimeout(updateTimeout);
+			updateTimeout = setTimeout(callback, 16);
 		}
 	};
 }
