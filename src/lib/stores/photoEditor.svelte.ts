@@ -1,4 +1,5 @@
 import type { ImageAnalysis } from '$lib/utils/imageAnalysis.js';
+import type { VisionReport } from '$lib/ai/visionAnalyze.js';
 
 export function createPhotoEditorStore() {
 	// Core canvas references
@@ -54,6 +55,8 @@ export function createPhotoEditorStore() {
 	// AI analysis state
 	let imageAnalysis = $state<ImageAnalysis | null>(null);
 	let aiReasoning = $state('');
+	let visionReport = $state<VisionReport | null>(null);
+	let visionLoading = $state(false);
 
 	// Undo history
 	const undoHistory = $state<ImageData[]>([]);
@@ -73,6 +76,8 @@ export function createPhotoEditorStore() {
 		get activeFilter() { return activeFilter; },
 		get imageAnalysis() { return imageAnalysis; },
 		get aiReasoning() { return aiReasoning; },
+		get visionReport() { return visionReport; },
+		get visionLoading() { return visionLoading; },
 
 		// Bindable slider properties
 		get brightness() { return brightness; },
@@ -121,6 +126,8 @@ export function createPhotoEditorStore() {
 		setDrawingMode: (v: boolean) => { drawingMode = v; },
 		setImageAnalysis: (a: ImageAnalysis | null) => { imageAnalysis = a; },
 		setAiReasoning: (r: string) => { aiReasoning = r; },
+		setVisionReport: (v: VisionReport | null) => { visionReport = v; },
+		setVisionLoading: (v: boolean) => { visionLoading = v; },
 		setActiveFilter: (
 			filter:
 				| 'none' | 'grayscale' | 'sepia' | 'invert' | 'vintage' | 'cool'
@@ -136,6 +143,7 @@ export function createPhotoEditorStore() {
 			sharpening = 0; noiseReduction = 0;
 			activeFilter = 'none';
 			aiReasoning = '';
+			visionReport = null;
 			undoHistory.length = 0;
 		},
 
@@ -149,6 +157,7 @@ export function createPhotoEditorStore() {
 			drawingMode = false;
 			ctx = null; image = null;
 			imageAnalysis = null; aiReasoning = '';
+			visionReport = null; visionLoading = false;
 			undoHistory.length = 0;
 		},
 
