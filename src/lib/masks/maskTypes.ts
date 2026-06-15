@@ -11,15 +11,15 @@ export type MaskType = 'brush' | 'gradient' | 'linear';
 
 /** A single brush stroke segment */
 export interface BrushPoint {
-	x: number;  // normalized 0–1
-	y: number;  // normalized 0–1
+	x: number; // normalized 0–1
+	y: number; // normalized 0–1
 }
 
 export interface BrushStroke {
 	points: BrushPoint[];
-	radius: number;   // normalized 0–1 relative to image diagonal
-	feather: number;  // 0–1
-	erase: boolean;   // true = eraser mode
+	radius: number; // normalized 0–1 relative to image diagonal
+	feather: number; // 0–1
+	erase: boolean; // true = eraser mode
 }
 
 /** The mask geometry definition */
@@ -27,20 +27,20 @@ export interface MaskDefinition {
 	id: string;
 	type: MaskType;
 	visible: boolean;
-	opacity: number;  // 0–1 overall strength
+	opacity: number; // 0–1 overall strength
 
 	// Brush-specific
 	brushStrokes: BrushStroke[];
 
 	// Gradient (radial) — center + radius
 	gradientCenter: { x: number; y: number };
-	gradientRadius: number;   // normalized 0–1 (fraction of image diagonal)
+	gradientRadius: number; // normalized 0–1 (fraction of image diagonal)
 	gradientInvert: boolean;
 
 	// Linear — start→end direction with feather
 	linearStart: { x: number; y: number };
 	linearEnd: { x: number; y: number };
-	linearFeather: number;  // 0–1
+	linearFeather: number; // 0–1
 	linearInvert: boolean;
 }
 
@@ -67,10 +67,20 @@ export interface LayerAdjustments {
 /** All-zero defaults */
 export function defaultAdjustments(): LayerAdjustments {
 	return {
-		exposure: 0, contrast: 0, highlights: 0, shadows: 0,
-		whites: 0, blacks: 0, temperature: 0, tint: 0,
-		saturation: 0, vibrance: 0, clarity: 0, dehaze: 0,
-		sharpening: 0, noiseReduction: 0
+		exposure: 0,
+		contrast: 0,
+		highlights: 0,
+		shadows: 0,
+		whites: 0,
+		blacks: 0,
+		temperature: 0,
+		tint: 0,
+		saturation: 0,
+		vibrance: 0,
+		clarity: 0,
+		dehaze: 0,
+		sharpening: 0,
+		noiseReduction: 0
 	};
 }
 
@@ -134,18 +144,18 @@ export const LAYER_SLIDER_META: {
 	max: number;
 	group: string;
 }[] = [
-	{ key: 'exposure',       label: 'Exposure',    min: -200, max: 200, group: 'Light' },
-	{ key: 'contrast',       label: 'Contrast',    min: -100, max: 100, group: 'Light' },
-	{ key: 'highlights',     label: 'Highlights',  min: -100, max: 100, group: 'Light' },
-	{ key: 'shadows',        label: 'Shadows',     min: -100, max: 100, group: 'Light' },
-	{ key: 'whites',         label: 'Whites',      min: -100, max: 100, group: 'Light' },
-	{ key: 'blacks',         label: 'Blacks',      min: -100, max: 100, group: 'Light' },
-	{ key: 'temperature',    label: 'Temp',        min: -100, max: 100, group: 'Color' },
-	{ key: 'tint',           label: 'Tint',        min: -100, max: 100, group: 'Color' },
-	{ key: 'saturation',     label: 'Saturation',  min: -100, max: 100, group: 'Color' },
-	{ key: 'vibrance',       label: 'Vibrance',    min: -100, max: 100, group: 'Color' },
-	{ key: 'clarity',        label: 'Clarity',     min: -100, max: 100, group: 'Detail' },
-	{ key: 'dehaze',         label: 'Dehaze',      min: -100, max: 100, group: 'Detail' },
-	{ key: 'sharpening',     label: 'Sharpening',  min: 0,    max: 100, group: 'Detail' },
-	{ key: 'noiseReduction', label: 'Noise Red.',  min: 0,    max: 100, group: 'Detail' },
+	{ key: 'exposure', label: 'Exposure', min: -200, max: 200, group: 'Light' },
+	{ key: 'contrast', label: 'Contrast', min: -100, max: 100, group: 'Light' },
+	{ key: 'highlights', label: 'Highlights', min: -100, max: 100, group: 'Light' },
+	{ key: 'shadows', label: 'Shadows', min: -100, max: 100, group: 'Light' },
+	{ key: 'whites', label: 'Whites', min: -100, max: 100, group: 'Light' },
+	{ key: 'blacks', label: 'Blacks', min: -100, max: 100, group: 'Light' },
+	{ key: 'temperature', label: 'Temp', min: -100, max: 100, group: 'Color' },
+	{ key: 'tint', label: 'Tint', min: -100, max: 100, group: 'Color' },
+	{ key: 'saturation', label: 'Saturation', min: -100, max: 100, group: 'Color' },
+	{ key: 'vibrance', label: 'Vibrance', min: -100, max: 100, group: 'Color' },
+	{ key: 'clarity', label: 'Clarity', min: -100, max: 100, group: 'Detail' },
+	{ key: 'dehaze', label: 'Dehaze', min: -100, max: 100, group: 'Detail' },
+	{ key: 'sharpening', label: 'Sharpening', min: 0, max: 100, group: 'Detail' },
+	{ key: 'noiseReduction', label: 'Noise Red.', min: 0, max: 100, group: 'Detail' }
 ];

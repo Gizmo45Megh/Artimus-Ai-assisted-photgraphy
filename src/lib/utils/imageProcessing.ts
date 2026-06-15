@@ -83,12 +83,16 @@ function applyAllAdjustments(
 		let g = data[i + 1];
 		let b = data[i + 2];
 
-		r /= 255; g /= 255; b /= 255;
+		r /= 255;
+		g /= 255;
+		b /= 255;
 
 		// Exposure
 		if (adjustments.exposure !== 0) {
 			const f = Math.pow(2, adjustments.exposure / 100);
-			r *= f; g *= f; b *= f;
+			r *= f;
+			g *= f;
+			b *= f;
 		}
 
 		// Highlights (affects bright areas with smooth rolloff)
@@ -97,7 +101,9 @@ function applyAllAdjustments(
 			if (L > 0.5) {
 				const mask = (L - 0.5) * 2; // 0..1 as we go from mid to white
 				const factor = 1 + (adjustments.highlights / 100) * mask;
-				r *= factor; g *= factor; b *= factor;
+				r *= factor;
+				g *= factor;
+				b *= factor;
 			}
 		}
 
@@ -107,7 +113,9 @@ function applyAllAdjustments(
 			if (L < 0.5) {
 				const mask = (0.5 - L) * 2; // 0..1 as we go from mid to black
 				const factor = 1 + (adjustments.shadows / 100) * mask;
-				r *= factor; g *= factor; b *= factor;
+				r *= factor;
+				g *= factor;
+				b *= factor;
 			}
 		}
 
@@ -117,7 +125,9 @@ function applyAllAdjustments(
 			if (L > 0.8) {
 				const mask = (L - 0.8) * 5;
 				const factor = 1 + (adjustments.whites / 100) * mask;
-				r *= factor; g *= factor; b *= factor;
+				r *= factor;
+				g *= factor;
+				b *= factor;
 			}
 		}
 
@@ -127,14 +137,18 @@ function applyAllAdjustments(
 			if (L < 0.2) {
 				const mask = (0.2 - L) * 5;
 				const factor = 1 + (adjustments.blacks / 100) * mask;
-				r *= factor; g *= factor; b *= factor;
+				r *= factor;
+				g *= factor;
+				b *= factor;
 			}
 		}
 
 		// Brightness
 		if (adjustments.brightness !== 0) {
 			const bf = adjustments.brightness / 100;
-			r += bf; g += bf; b += bf;
+			r += bf;
+			g += bf;
+			b += bf;
 		}
 
 		// Contrast (S-curve style)
@@ -160,7 +174,12 @@ function applyAllAdjustments(
 			const mn = Math.min(r, g, b);
 			const sat = mx < 1e-6 ? 0 : (mx - mn) / mx;
 			// Skin-tone hue protection: reduce vibrance strength for warm reds
-			const hue = mx === r ? ((g - b) / (mx - mn + 1e-6) + 6) % 6 : mx === g ? (b - r) / (mx - mn + 1e-6) + 2 : (r - g) / (mx - mn + 1e-6) + 4;
+			const hue =
+				mx === r
+					? ((g - b) / (mx - mn + 1e-6) + 6) % 6
+					: mx === g
+						? (b - r) / (mx - mn + 1e-6) + 2
+						: (r - g) / (mx - mn + 1e-6) + 4;
 			const isSkin = hue >= 0 && hue < 0.7 && sat > 0.1; // hue in red/orange range
 			const protection = isSkin ? 0.5 : 1.0;
 			const vf = 1 + (adjustments.vibrance / 100) * (1 - sat) * protection;
@@ -190,7 +209,9 @@ function applyAllAdjustments(
 			b = L + (b - L) * df;
 			// Also pull down the veil (reduce ambient light)
 			const veil = (adjustments.dehaze / 100) * 0.15;
-			r -= veil; g -= veil; b -= veil;
+			r -= veil;
+			g -= veil;
+			b -= veil;
 		}
 
 		// White balance: temperature
@@ -207,7 +228,7 @@ function applyAllAdjustments(
 			b *= 1 - 0.05 * k;
 		}
 
-		data[i]     = Math.min(255, Math.max(0, r * 255));
+		data[i] = Math.min(255, Math.max(0, r * 255));
 		data[i + 1] = Math.min(255, Math.max(0, g * 255));
 		data[i + 2] = Math.min(255, Math.max(0, b * 255));
 	}
@@ -232,15 +253,20 @@ function applyNoiseReduction(
 	for (let y = radius; y < height - radius; y++) {
 		for (let x = radius; x < width - radius; x++) {
 			const ci = y * rowBytes + x * 4;
-			const r0 = original[ci], g0 = original[ci + 1], b0 = original[ci + 2];
+			const r0 = original[ci],
+				g0 = original[ci + 1],
+				b0 = original[ci + 2];
 			const L = (r0 * 299 + g0 * 587 + b0 * 114) / 1000 / 255;
 
 			// Only apply NR to shadowy regions (luminance-driven mask)
-			const nrMask = L < 0.5 ? (1 - L * 2) : 0;
+			const nrMask = L < 0.5 ? 1 - L * 2 : 0;
 			if (nrMask < 0.05) continue;
 
 			// Box blur
-			let rSum = 0, gSum = 0, bSum = 0, n2 = 0;
+			let rSum = 0,
+				gSum = 0,
+				bSum = 0,
+				n2 = 0;
 			for (let dy = -radius; dy <= radius; dy++) {
 				for (let dx = -radius; dx <= radius; dx++) {
 					const ni = (y + dy) * rowBytes + (x + dx) * 4;
@@ -251,7 +277,7 @@ function applyNoiseReduction(
 				}
 			}
 			const blend = blendFactor * nrMask;
-			data[ci]     = Math.round(r0 + (rSum / n2 - r0) * blend);
+			data[ci] = Math.round(r0 + (rSum / n2 - r0) * blend);
 			data[ci + 1] = Math.round(g0 + (gSum / n2 - g0) * blend);
 			data[ci + 2] = Math.round(b0 + (bSum / n2 - b0) * blend);
 		}
@@ -285,15 +311,20 @@ function applySharpening(
 	for (let y = blurRadius; y < height - blurRadius; y++) {
 		for (let x = blurRadius; x < width - blurRadius; x++) {
 			const ci = y * rowBytes + x * 4;
-			let rS = 0, gS = 0, bS = 0, n = 0;
+			let rS = 0,
+				gS = 0,
+				bS = 0,
+				n = 0;
 			for (let dy = -blurRadius; dy <= blurRadius; dy++) {
 				for (let dx = -blurRadius; dx <= blurRadius; dx++) {
 					const ni = (y + dy) * rowBytes + (x + dx) * 4;
-					rS += d[ni]; gS += d[ni + 1]; bS += d[ni + 2];
+					rS += d[ni];
+					gS += d[ni + 1];
+					bS += d[ni + 2];
 					n++;
 				}
 			}
-			bd[ci]     = rS / n;
+			bd[ci] = rS / n;
 			bd[ci + 1] = gS / n;
 			bd[ci + 2] = bS / n;
 			bd[ci + 3] = 255;
@@ -304,7 +335,7 @@ function applySharpening(
 	const out = ctx.createImageData(width, height);
 	const od = out.data;
 	for (let i = 0; i < d.length; i += 4) {
-		od[i]     = Math.min(255, Math.max(0, d[i]     + amount * (d[i]     - bd[i])));
+		od[i] = Math.min(255, Math.max(0, d[i] + amount * (d[i] - bd[i])));
 		od[i + 1] = Math.min(255, Math.max(0, d[i + 1] + amount * (d[i + 1] - bd[i + 1])));
 		od[i + 2] = Math.min(255, Math.max(0, d[i + 2] + amount * (d[i + 2] - bd[i + 2])));
 		od[i + 3] = d[i + 3];
@@ -315,9 +346,21 @@ function applySharpening(
 export function applyPresetFilter(
 	data: Uint8ClampedArray,
 	filter:
-		| 'grayscale' | 'sepia' | 'invert' | 'vintage' | 'cool' | 'warm'
-		| 'dramatic' | 'soft' | 'vivid' | 'noir' | 'sunset' | 'arctic'
-		| 'emerald' | 'rose' | 'cyberpunk'
+		| 'grayscale'
+		| 'sepia'
+		| 'invert'
+		| 'vintage'
+		| 'cool'
+		| 'warm'
+		| 'dramatic'
+		| 'soft'
+		| 'vivid'
+		| 'noir'
+		| 'sunset'
+		| 'arctic'
+		| 'emerald'
+		| 'rose'
+		| 'cyberpunk'
 ) {
 	for (let i = 0; i < data.length; i += 4) {
 		let r = data[i];
@@ -331,13 +374,15 @@ export function applyPresetFilter(
 				break;
 			}
 			case 'sepia': {
-				data[i]     = Math.min(255, r * 0.393 + g * 0.769 + b * 0.189);
+				data[i] = Math.min(255, r * 0.393 + g * 0.769 + b * 0.189);
 				data[i + 1] = Math.min(255, r * 0.349 + g * 0.686 + b * 0.168);
 				data[i + 2] = Math.min(255, r * 0.272 + g * 0.534 + b * 0.131);
 				break;
 			}
 			case 'invert':
-				data[i] = 255 - r; data[i + 1] = 255 - g; data[i + 2] = 255 - b;
+				data[i] = 255 - r;
+				data[i + 1] = 255 - g;
+				data[i + 2] = 255 - b;
 				break;
 			case 'vintage': {
 				const sr = Math.min(255, r * 0.393 + g * 0.769 + b * 0.189);
@@ -349,9 +394,15 @@ export function applyPresetFilter(
 				break;
 			}
 			case 'cool':
-				data[i] = Math.min(255, r * 0.8); data[i + 1] = Math.min(255, g * 1.1); data[i + 2] = Math.min(255, b * 1.3); break;
+				data[i] = Math.min(255, r * 0.8);
+				data[i + 1] = Math.min(255, g * 1.1);
+				data[i + 2] = Math.min(255, b * 1.3);
+				break;
 			case 'warm':
-				data[i] = Math.min(255, r * 1.3); data[i + 1] = Math.min(255, g * 1.1); data[i + 2] = Math.min(255, b * 0.8); break;
+				data[i] = Math.min(255, r * 1.3);
+				data[i + 1] = Math.min(255, g * 1.1);
+				data[i + 2] = Math.min(255, b * 0.8);
+				break;
 			case 'dramatic': {
 				const gray = 0.299 * r + 0.587 * g + 0.114 * b;
 				r = gray + (r - gray) * 0.8;
@@ -360,11 +411,16 @@ export function applyPresetFilter(
 				r = Math.min(255, Math.max(0, (r - 128) * 1.5 + 128));
 				g = Math.min(255, Math.max(0, (g - 128) * 1.5 + 128));
 				b = Math.min(255, Math.max(0, (b - 128) * 1.5 + 128));
-				data[i] = r; data[i + 1] = g; data[i + 2] = b;
+				data[i] = r;
+				data[i + 1] = g;
+				data[i + 2] = b;
 				break;
 			}
 			case 'soft':
-				data[i] = Math.min(255, r * 0.9 + 30); data[i + 1] = Math.min(255, g * 0.9 + 25); data[i + 2] = Math.min(255, b * 0.95 + 35); break;
+				data[i] = Math.min(255, r * 0.9 + 30);
+				data[i + 1] = Math.min(255, g * 0.9 + 25);
+				data[i + 2] = Math.min(255, b * 0.95 + 35);
+				break;
 			case 'vivid': {
 				const gray = 0.299 * r + 0.587 * g + 0.114 * b;
 				data[i] = Math.min(255, gray + (r - gray) * 1.4);
@@ -379,19 +435,35 @@ export function applyPresetFilter(
 				break;
 			}
 			case 'sunset':
-				data[i] = Math.min(255, r * 1.4); data[i + 1] = Math.min(255, g * 1.2); data[i + 2] = Math.min(255, b * 0.6); break;
+				data[i] = Math.min(255, r * 1.4);
+				data[i + 1] = Math.min(255, g * 1.2);
+				data[i + 2] = Math.min(255, b * 0.6);
+				break;
 			case 'arctic':
-				data[i] = Math.min(255, r * 0.9 + 20); data[i + 1] = Math.min(255, g + 15); data[i + 2] = Math.min(255, b * 1.2 + 10); break;
+				data[i] = Math.min(255, r * 0.9 + 20);
+				data[i + 1] = Math.min(255, g + 15);
+				data[i + 2] = Math.min(255, b * 1.2 + 10);
+				break;
 			case 'emerald':
-				data[i] = Math.min(255, r * 0.7); data[i + 1] = Math.min(255, g * 1.3); data[i + 2] = Math.min(255, b * 0.9); break;
+				data[i] = Math.min(255, r * 0.7);
+				data[i + 1] = Math.min(255, g * 1.3);
+				data[i + 2] = Math.min(255, b * 0.9);
+				break;
 			case 'rose':
-				data[i] = Math.min(255, r * 1.2); data[i + 1] = Math.min(255, g * 0.9); data[i + 2] = Math.min(255, b * 1.1); break;
+				data[i] = Math.min(255, r * 1.2);
+				data[i + 1] = Math.min(255, g * 0.9);
+				data[i + 2] = Math.min(255, b * 1.1);
+				break;
 			case 'cyberpunk': {
 				const gray = 0.299 * r + 0.587 * g + 0.114 * b;
 				if (gray < 128) {
-					data[i] = Math.min(255, r * 1.3); data[i + 1] = Math.min(255, g * 0.8); data[i + 2] = Math.min(255, b * 1.5);
+					data[i] = Math.min(255, r * 1.3);
+					data[i + 1] = Math.min(255, g * 0.8);
+					data[i + 2] = Math.min(255, b * 1.5);
 				} else {
-					data[i] = Math.min(255, r * 0.8); data[i + 1] = Math.min(255, g * 1.2); data[i + 2] = Math.min(255, b * 1.4);
+					data[i] = Math.min(255, r * 0.8);
+					data[i + 1] = Math.min(255, g * 1.2);
+					data[i + 2] = Math.min(255, b * 1.4);
 				}
 				break;
 			}
@@ -399,7 +471,33 @@ export function applyPresetFilter(
 	}
 }
 
-export function loadImage(file: File): Promise<HTMLImageElement> {
+// @ts-expect-error
+import dcraw from 'dcraw';
+
+export async function loadImage(file: File): Promise<HTMLImageElement> {
+	if (file.name.match(/\.(cr2|nef|arw|dng|orf)$/i)) {
+		try {
+			const arrayBuffer = await file.arrayBuffer();
+			const buffer = new Uint8Array(arrayBuffer);
+			// Process RAW file to extract thumbnail (fast) using dcraw.js
+			const jpegData = dcraw(buffer, { extractThumbnail: true });
+			if (jpegData) {
+				const blob = new Blob([jpegData], { type: 'image/jpeg' });
+				return new Promise((resolve, reject) => {
+					const image = new Image();
+					image.onload = () => resolve(image);
+					image.onerror = reject;
+					image.src = URL.createObjectURL(blob);
+				});
+			} else {
+				throw new Error('Failed to extract RAW preview');
+			}
+		} catch (err) {
+			console.error('RAW decode error:', err);
+			// Fallback to normal loading if extraction fails
+		}
+	}
+
 	return new Promise((resolve, reject) => {
 		const reader = new FileReader();
 		reader.onload = (e) => {

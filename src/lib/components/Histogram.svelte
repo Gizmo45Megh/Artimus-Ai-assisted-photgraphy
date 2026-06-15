@@ -35,7 +35,10 @@
 				const bb = Math.min(bins - 1, Math.floor(bv * bins));
 				const lb = Math.min(bins - 1, Math.floor(lv * bins));
 
-				r[rb]++; g[gb]++; b[bb]++; luma[lb]++;
+				r[rb]++;
+				g[gb]++;
+				b[bb]++;
+				luma[lb]++;
 				n++;
 			}
 		}
@@ -43,15 +46,13 @@
 		if (n === 0) return null;
 
 		// Normalize and find peak for scaling
-		const peak = Math.max(
-			...Array.from(r), ...Array.from(g), ...Array.from(b)
-		) || 1;
+		const peak = Math.max(...Array.from(r), ...Array.from(g), ...Array.from(b)) || 1;
 
 		return {
-			r: Array.from(r).map(v => v / peak),
-			g: Array.from(g).map(v => v / peak),
-			b: Array.from(b).map(v => v / peak),
-			luma: Array.from(luma).map(v => v / peak),
+			r: Array.from(r).map((v) => v / peak),
+			g: Array.from(g).map((v) => v / peak),
+			b: Array.from(b).map((v) => v / peak),
+			luma: Array.from(luma).map((v) => v / peak),
 			bins
 		};
 	}
@@ -77,13 +78,7 @@
 
 <div class="hist-wrap">
 	{#if histData}
-		<svg
-			width={W}
-			height={H}
-			viewBox="0 0 {W} {H}"
-			class="hist-svg"
-			aria-label="Image histogram"
-		>
+		<svg width={W} height={H} viewBox="0 0 {W} {H}" class="hist-svg" aria-label="Image histogram">
 			<!-- Luma underlay -->
 			<path d={histPath(histData.luma, W, H)} fill="rgba(200,200,200,0.12)" />
 			<!-- R channel -->

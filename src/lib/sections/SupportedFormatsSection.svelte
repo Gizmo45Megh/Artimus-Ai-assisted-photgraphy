@@ -1,9 +1,13 @@
 <section class="mt-12 sm:mt-16">
-	<h2 class="mb-6 text-center text-2xl font-semibold tracking-tight text-zinc-100 sm:mb-8 sm:text-3xl">
+	<h2
+		class="mb-6 text-center text-2xl font-semibold tracking-tight text-zinc-100 sm:mb-8 sm:text-3xl"
+	>
 		Supported formats
 	</h2>
 	<div class="mx-auto max-w-4xl">
-		<div class="mb-6 overflow-x-auto rounded-lg border border-zinc-800/90 bg-zinc-900/40 shadow-inner">
+		<div
+			class="mb-6 overflow-x-auto rounded-lg border border-zinc-800/90 bg-zinc-900/40 shadow-inner"
+		>
 			<table class="min-w-full">
 				<thead>
 					<tr class="border-b border-zinc-800 bg-zinc-950/60">
@@ -37,7 +41,9 @@
 						<td class="px-3 py-3 text-center sm:px-6 sm:py-4">
 							<span class="text-zinc-300">Full</span>
 						</td>
-						<td class="px-3 py-3 text-xs text-zinc-400 sm:px-6 sm:py-4 sm:text-sm">Common camera output</td>
+						<td class="px-3 py-3 text-xs text-zinc-400 sm:px-6 sm:py-4 sm:text-sm"
+							>Common camera output</td
+						>
 					</tr>
 					<tr>
 						<td class="px-3 py-3 sm:px-6 sm:py-4">
@@ -63,7 +69,9 @@
 						<td class="px-3 py-3 text-center sm:px-6 sm:py-4">
 							<span class="text-zinc-300">Full</span>
 						</td>
-						<td class="px-3 py-3 text-xs text-zinc-400 sm:px-6 sm:py-4 sm:text-sm">Modern browsers</td>
+						<td class="px-3 py-3 text-xs text-zinc-400 sm:px-6 sm:py-4 sm:text-sm"
+							>Modern browsers</td
+						>
 					</tr>
 					<tr>
 						<td class="px-3 py-3 sm:px-6 sm:py-4">
@@ -72,7 +80,9 @@
 								>GIF</span
 							>
 						</td>
-						<td class="px-3 py-3 text-xs text-zinc-400 sm:px-6 sm:py-4 sm:text-sm">Simple graphics</td>
+						<td class="px-3 py-3 text-xs text-zinc-400 sm:px-6 sm:py-4 sm:text-sm"
+							>Simple graphics</td
+						>
 						<td class="px-3 py-3 text-center sm:px-6 sm:py-4">
 							<span class="text-zinc-400">Static</span>
 						</td>
@@ -85,7 +95,9 @@
 			<h3 class="mb-3 text-lg font-semibold text-zinc-100">Recommendations</h3>
 			<ul class="space-y-2 text-sm text-zinc-400">
 				<li>• <strong class="text-zinc-300">JPG / PNG</strong> for most edits</li>
-				<li>• <strong class="text-zinc-300">WebP</strong> when you already publish in that format</li>
+				<li>
+					• <strong class="text-zinc-300">WebP</strong> when you already publish in that format
+				</li>
 				<li>• <strong class="text-zinc-300">GIF</strong> when you only need a single frame</li>
 			</ul>
 		</div>

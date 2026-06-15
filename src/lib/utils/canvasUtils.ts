@@ -129,7 +129,7 @@ export function downloadImage(
 				activeFilter: store.activeFilter,
 				rotation: store.rotation,
 				maskLayers: store.maskLayers,
-				showMaskOverlay: false, // never show overlay in export
+				showMaskOverlay: false // never show overlay in export
 			} as unknown as PhotoEditorStore;
 
 			applyFilters(tempStore);

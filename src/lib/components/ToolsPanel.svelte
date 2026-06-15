@@ -7,9 +7,22 @@
 	import type { MaskStore } from '$lib/masks/maskStore.svelte.js';
 
 	type FilterType =
-		| 'none' | 'grayscale' | 'sepia' | 'invert' | 'vintage' | 'cool' | 'warm'
-		| 'dramatic' | 'soft' | 'vivid' | 'noir' | 'sunset' | 'arctic' | 'emerald'
-		| 'rose' | 'cyberpunk';
+		| 'none'
+		| 'grayscale'
+		| 'sepia'
+		| 'invert'
+		| 'vintage'
+		| 'cool'
+		| 'warm'
+		| 'dramatic'
+		| 'soft'
+		| 'vivid'
+		| 'noir'
+		| 'sunset'
+		| 'arctic'
+		| 'emerald'
+		| 'rose'
+		| 'cyberpunk';
 
 	type Props = {
 		brightness: number;
@@ -134,17 +147,38 @@
 	<div class="tab-content">
 		{#if activeTab === 'adjust'}
 			<AdjustTab
-				bind:brightness bind:contrast bind:rotation bind:saturation bind:vibrance
-				bind:exposure bind:highlights bind:shadows bind:whites bind:blacks
-				bind:clarity bind:dehaze bind:temperature bind:tint
-				bind:sharpening bind:noiseReduction
+				bind:brightness
+				bind:contrast
+				bind:rotation
+				bind:saturation
+				bind:vibrance
+				bind:exposure
+				bind:highlights
+				bind:shadows
+				bind:whites
+				bind:blacks
+				bind:clarity
+				bind:dehaze
+				bind:temperature
+				bind:tint
+				bind:sharpening
+				bind:noiseReduction
 				{editorStore}
 				{onImageUpdateImmediate}
-				{onBrightnessChange} {onContrastChange} {onRotationChange}
-				{onSaturationChange} {onVibranceChange} {onExposureChange}
-				{onHighlightsChange} {onShadowsChange} {onWhitesChange}
-				{onBlacksChange} {onClarityChange} {onDehazeChange}
-				{onSharpeningChange} {onNoiseReductionChange}
+				{onBrightnessChange}
+				{onContrastChange}
+				{onRotationChange}
+				{onSaturationChange}
+				{onVibranceChange}
+				{onExposureChange}
+				{onHighlightsChange}
+				{onShadowsChange}
+				{onWhitesChange}
+				{onBlacksChange}
+				{onClarityChange}
+				{onDehazeChange}
+				{onSharpeningChange}
+				{onNoiseReductionChange}
 			/>
 		{:else if activeTab === 'filters'}
 			<div class="filters-wrap">
@@ -189,9 +223,13 @@
 		border: none;
 		border-bottom: 2px solid transparent;
 		cursor: pointer;
-		transition: color 0.1s, border-color 0.1s;
+		transition:
+			color 0.1s,
+			border-color 0.1s;
 	}
-	.tab-btn:hover { color: var(--lr-text); }
+	.tab-btn:hover {
+		color: var(--lr-text);
+	}
 	.tab-btn.active {
 		color: var(--lr-accent);
 		border-bottom-color: var(--lr-accent);

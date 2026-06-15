@@ -1,9 +1,13 @@
 <section class="mt-12 sm:mt-16">
-	<h2 class="mb-6 text-center text-2xl font-semibold tracking-tight text-zinc-100 sm:mb-8 sm:text-3xl">
+	<h2
+		class="mb-6 text-center text-2xl font-semibold tracking-tight text-zinc-100 sm:mb-8 sm:text-3xl"
+	>
 		Frequently asked questions
 	</h2>
 	<div class="mx-auto max-w-3xl space-y-3 sm:space-y-4">
-		<details class="group rounded-lg border border-zinc-800/90 bg-zinc-900/40 p-4 shadow-inner sm:p-6">
+		<details
+			class="group rounded-lg border border-zinc-800/90 bg-zinc-900/40 p-4 shadow-inner sm:p-6"
+		>
 			<summary
 				class="flex cursor-pointer items-center justify-between text-sm font-semibold text-zinc-100 sm:text-base"
 			>
@@ -15,7 +19,9 @@
 				numeric stats are sent to the server API you configure—not full-resolution pixel buffers.
 			</p>
 		</details>
-		<details class="group rounded-lg border border-zinc-800/90 bg-zinc-900/40 p-4 shadow-inner sm:p-6">
+		<details
+			class="group rounded-lg border border-zinc-800/90 bg-zinc-900/40 p-4 shadow-inner sm:p-6"
+		>
 			<summary
 				class="flex cursor-pointer items-center justify-between text-sm font-semibold text-zinc-100 sm:text-base"
 			>
@@ -28,7 +34,9 @@
 				slower processing times.
 			</p>
 		</details>
-		<details class="group rounded-lg border border-zinc-800/90 bg-zinc-900/40 p-4 shadow-inner sm:p-6">
+		<details
+			class="group rounded-lg border border-zinc-800/90 bg-zinc-900/40 p-4 shadow-inner sm:p-6"
+		>
 			<summary
 				class="flex cursor-pointer items-center justify-between text-sm font-semibold text-zinc-100 sm:text-base"
 			>
@@ -40,7 +48,9 @@
 				Download uses PNG export from the canvas.
 			</p>
 		</details>
-		<details class="group rounded-lg border border-zinc-800/90 bg-zinc-900/40 p-4 shadow-inner sm:p-6">
+		<details
+			class="group rounded-lg border border-zinc-800/90 bg-zinc-900/40 p-4 shadow-inner sm:p-6"
+		>
 			<summary
 				class="flex cursor-pointer items-center justify-between text-sm font-semibold text-zinc-100 sm:text-base"
 			>
@@ -52,7 +62,9 @@
 				original file on disk is unchanged; you can re-upload anytime.
 			</p>
 		</details>
-		<details class="group rounded-lg border border-zinc-800/90 bg-zinc-900/40 p-4 shadow-inner sm:p-6">
+		<details
+			class="group rounded-lg border border-zinc-800/90 bg-zinc-900/40 p-4 shadow-inner sm:p-6"
+		>
 			<summary
 				class="flex cursor-pointer items-center justify-between text-sm font-semibold text-zinc-100 sm:text-base"
 			>
@@ -60,11 +72,13 @@
 				<span class="ml-2 text-zinc-500 transition-transform group-open:rotate-180">▼</span>
 			</summary>
 			<p class="mt-3 text-xs text-zinc-400 sm:mt-4 sm:text-sm">
-				All modern Chromium, Firefox, Safari, and Edge versions work well. Use the latest release for
-				best canvas performance, especially on mobile.
+				All modern Chromium, Firefox, Safari, and Edge versions work well. Use the latest release
+				for best canvas performance, especially on mobile.
 			</p>
 		</details>
-		<details class="group rounded-lg border border-zinc-800/90 bg-zinc-900/40 p-4 shadow-inner sm:p-6">
+		<details
+			class="group rounded-lg border border-zinc-800/90 bg-zinc-900/40 p-4 shadow-inner sm:p-6"
+		>
 			<summary
 				class="flex cursor-pointer items-center justify-between text-sm font-semibold text-zinc-100 sm:text-base"
 			>
@@ -72,8 +86,8 @@
 				<span class="ml-2 text-zinc-500 transition-transform group-open:rotate-180">▼</span>
 			</summary>
 			<p class="mt-3 text-xs text-zinc-400 sm:mt-4 sm:text-sm">
-				No account is required to use the editor in the browser. AI assist only needs a server API key
-				on the deployment you control.
+				No account is required to use the editor in the browser. AI assist only needs a server API
+				key on the deployment you control.
 			</p>
 		</details>
 	</div>

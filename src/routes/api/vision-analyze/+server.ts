@@ -34,7 +34,7 @@ async function tryModel(
 			},
 			body: JSON.stringify({
 				model,
-				temperature: 0.15,
+				temperature: 0.2,
 				max_tokens: 800,
 				messages: [
 					{ role: 'system', content: VISION_SYSTEM_PROMPT },
@@ -115,7 +115,10 @@ export const POST: RequestHandler = async ({ request }) => {
 
 	const image = (body as { image?: unknown }).image;
 	if (typeof image !== 'string' || !image.startsWith('data:image/')) {
-		return json({ error: 'Missing or invalid base64 image (must start with data:image/)' }, { status: 400 });
+		return json(
+			{ error: 'Missing or invalid base64 image (must start with data:image/)' },
+			{ status: 400 }
+		);
 	}
 
 	// Reject images larger than 4MB base64
@@ -127,8 +130,14 @@ export const POST: RequestHandler = async ({ request }) => {
 	const errors: string[] = [];
 
 	for (const model of VISION_MODELS) {
+		if (import.meta.env.DEV) {
+			console.log(`[vision-analyze] Trying model: ${model}`);
+		}
 		const result = await tryModel(apiKey, model, image);
 		if (result.report) {
+			if (import.meta.env.DEV) {
+				console.log(`[vision-analyze] ✓ Using model: ${model}`);
+			}
 			return json({
 				report: result.report,
 				model_used: model

@@ -79,9 +79,7 @@ function rasterizeBrush(
 
 					// Smooth feathered edge
 					const inner = rPx - featherPx;
-					const alpha = dist <= inner
-						? 1.0
-						: 1.0 - (dist - inner) / featherPx;
+					const alpha = dist <= inner ? 1.0 : 1.0 - (dist - inner) / featherPx;
 
 					const idx = y * width + x;
 					if (stroke.erase) {
@@ -179,13 +177,17 @@ function rasterizeLinear(
  * extracted so mask layers can apply adjustments independently.
  */
 function applyAdjustmentsToPixel(
-	r: number, g: number, b: number,
+	r: number,
+	g: number,
+	b: number,
 	adj: LayerAdjustments
 ): [number, number, number] {
 	// Exposure
 	if (adj.exposure !== 0) {
 		const f = Math.pow(2, adj.exposure / 100);
-		r *= f; g *= f; b *= f;
+		r *= f;
+		g *= f;
+		b *= f;
 	}
 
 	// Highlights
@@ -194,7 +196,9 @@ function applyAdjustmentsToPixel(
 		if (L > 0.5) {
 			const mask = (L - 0.5) * 2;
 			const factor = 1 + (adj.highlights / 100) * mask;
-			r *= factor; g *= factor; b *= factor;
+			r *= factor;
+			g *= factor;
+			b *= factor;
 		}
 	}
 
@@ -204,7 +208,9 @@ function applyAdjustmentsToPixel(
 		if (L < 0.5) {
 			const mask = (0.5 - L) * 2;
 			const factor = 1 + (adj.shadows / 100) * mask;
-			r *= factor; g *= factor; b *= factor;
+			r *= factor;
+			g *= factor;
+			b *= factor;
 		}
 	}
 
@@ -214,7 +220,9 @@ function applyAdjustmentsToPixel(
 		if (L > 0.8) {
 			const mask = (L - 0.8) * 5;
 			const factor = 1 + (adj.whites / 100) * mask;
-			r *= factor; g *= factor; b *= factor;
+			r *= factor;
+			g *= factor;
+			b *= factor;
 		}
 	}
 
@@ -224,7 +232,9 @@ function applyAdjustmentsToPixel(
 		if (L < 0.2) {
 			const mask = (0.2 - L) * 5;
 			const factor = 1 + (adj.blacks / 100) * mask;
-			r *= factor; g *= factor; b *= factor;
+			r *= factor;
+			g *= factor;
+			b *= factor;
 		}
 	}
 
@@ -250,9 +260,12 @@ function applyAdjustmentsToPixel(
 		const mx = Math.max(r, g, b);
 		const mn = Math.min(r, g, b);
 		const sat = mx < 1e-6 ? 0 : (mx - mn) / mx;
-		const hue = mx === r ? ((g - b) / (mx - mn + 1e-6) + 6) % 6
-			: mx === g ? (b - r) / (mx - mn + 1e-6) + 2
-			: (r - g) / (mx - mn + 1e-6) + 4;
+		const hue =
+			mx === r
+				? ((g - b) / (mx - mn + 1e-6) + 6) % 6
+				: mx === g
+					? (b - r) / (mx - mn + 1e-6) + 2
+					: (r - g) / (mx - mn + 1e-6) + 4;
 		const isSkin = hue >= 0 && hue < 0.7 && sat > 0.1;
 		const protection = isSkin ? 0.5 : 1.0;
 		const vf = 1 + (adj.vibrance / 100) * (1 - sat) * protection;
@@ -281,7 +294,9 @@ function applyAdjustmentsToPixel(
 		g = L + (g - L) * df;
 		b = L + (b - L) * df;
 		const veil = (adj.dehaze / 100) * 0.15;
-		r -= veil; g -= veil; b -= veil;
+		r -= veil;
+		g -= veil;
+		b -= veil;
 	}
 
 	// Temperature
@@ -299,11 +314,7 @@ function applyAdjustmentsToPixel(
 		b *= 1 - 0.05 * k;
 	}
 
-	return [
-		Math.min(1, Math.max(0, r)),
-		Math.min(1, Math.max(0, g)),
-		Math.min(1, Math.max(0, b))
-	];
+	return [Math.min(1, Math.max(0, r)), Math.min(1, Math.max(0, g)), Math.min(1, Math.max(0, b))];
 }
 
 // ─── Layer blending ──────────────────────────────────────────────────────────
@@ -352,7 +363,7 @@ export function applyMaskLayers(
 				const [r1, g1, b1] = applyAdjustmentsToPixel(r0, g0, b0, layer.adjustments);
 
 				// Blend with alpha
-				data[pi]     = Math.round((r0 * (1 - a) + r1 * a) * 255);
+				data[pi] = Math.round((r0 * (1 - a) + r1 * a) * 255);
 				data[pi + 1] = Math.round((g0 * (1 - a) + g1 * a) * 255);
 				data[pi + 2] = Math.round((b0 * (1 - a) + b1 * a) * 255);
 			}
@@ -377,11 +388,11 @@ export function renderMaskOverlay(
 	const data = imageData.data;
 
 	for (let i = 0; i < alpha.length; i++) {
-		const a = alpha[i] * 0.4;  // 40% max tint
+		const a = alpha[i] * 0.4; // 40% max tint
 		if (a < 0.01) continue;
 		const pi = i * 4;
 		// Tint red
-		data[pi]     = Math.min(255, Math.round(data[pi]     * (1 - a) + 255 * a));
+		data[pi] = Math.min(255, Math.round(data[pi] * (1 - a) + 255 * a));
 		data[pi + 1] = Math.round(data[pi + 1] * (1 - a));
 		data[pi + 2] = Math.round(data[pi + 2] * (1 - a));
 	}

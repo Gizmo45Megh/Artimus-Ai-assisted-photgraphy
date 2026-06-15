@@ -26,12 +26,12 @@ export type VisionReport = {
 
 /**
  * Ordered list of OpenRouter vision models to try.
- * Primary model first, then fallbacks.
+ * Primary model first (Gemini 2.5 Flash), then free fallbacks.
  */
 export const VISION_MODELS = [
+	'google/gemini-2.5-flash',
 	'google/gemma-4-26b-a4b-it:free',
-	'google/gemma-3-27b-it:free',
-	'nvidia/nvidia-nemotron-nano-12b-2-v-llama-3.1:free'
+	'google/gemma-3-27b-it:free'
 ] as const;
 
 // ─── Prompts ──────────────────────────────────────────────────────────────────
@@ -66,7 +66,8 @@ Rules:
 - Never hallucinate problems that don't exist
 - Prefer under-diagnosing over over-diagnosing`;
 
-export const VISION_USER_PROMPT = 'Analyze this photo and return the JSON diagnosis. Remember: ONLY return the JSON object, nothing else.';
+export const VISION_USER_PROMPT =
+	'Analyze this photo and return the JSON diagnosis. Remember: ONLY return the JSON object, nothing else.';
 
 // ─── Validation ───────────────────────────────────────────────────────────────
 
@@ -83,15 +84,24 @@ export function validateVisionReport(raw: unknown): VisionReport | null {
 	const o = raw as Record<string, unknown>;
 
 	// Required string fields
-	const strFields = ['scene_type', 'main_subject', 'subject_position', 'style_recommendation'] as const;
+	const strFields = [
+		'scene_type',
+		'main_subject',
+		'subject_position',
+		'style_recommendation'
+	] as const;
 	for (const f of strFields) {
 		if (typeof o[f] !== 'string' || (o[f] as string).length === 0) return null;
 	}
 
 	// Required array fields
 	const arrFields = [
-		'lighting_issues', 'composition_issues', 'quality_issues',
-		'color_issues', 'preserve', 'top_priority_edits'
+		'lighting_issues',
+		'composition_issues',
+		'quality_issues',
+		'color_issues',
+		'preserve',
+		'top_priority_edits'
 	] as const;
 	for (const f of arrFields) {
 		if (!isStringArray(o[f])) {
@@ -105,16 +115,16 @@ export function validateVisionReport(raw: unknown): VisionReport | null {
 	confidence = Math.max(0, Math.min(1, confidence));
 
 	return {
-		scene_type:          o['scene_type'] as string,
-		main_subject:        o['main_subject'] as string,
-		subject_position:    o['subject_position'] as string,
-		lighting_issues:     o['lighting_issues'] as string[],
-		composition_issues:  o['composition_issues'] as string[],
-		quality_issues:      o['quality_issues'] as string[],
-		color_issues:        o['color_issues'] as string[],
+		scene_type: o['scene_type'] as string,
+		main_subject: o['main_subject'] as string,
+		subject_position: o['subject_position'] as string,
+		lighting_issues: o['lighting_issues'] as string[],
+		composition_issues: o['composition_issues'] as string[],
+		quality_issues: o['quality_issues'] as string[],
+		color_issues: o['color_issues'] as string[],
 		style_recommendation: o['style_recommendation'] as string,
-		preserve:            o['preserve'] as string[],
-		top_priority_edits:  o['top_priority_edits'] as string[],
+		preserve: o['preserve'] as string[],
+		top_priority_edits: o['top_priority_edits'] as string[],
 		confidence
 	};
 }

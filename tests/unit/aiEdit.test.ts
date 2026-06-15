@@ -1,5 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { parseAndClampAiEditResponse, parseAiEditJsonString, stripJsonFences } from '$lib/ai/aiEdit';
+import {
+	parseAndClampAiEditResponse,
+	parseAiEditJsonString,
+	stripJsonFences
+} from '$lib/ai/aiEdit';
 
 describe('AI edit JSON helpers', () => {
 	it('strips markdown fences', () => {

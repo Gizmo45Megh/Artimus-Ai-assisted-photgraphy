@@ -6,7 +6,12 @@
 		onUpload?: (files: File[]) => void;
 	}
 
-	let { accept = 'image/*', multiple = false, class: className = '', onUpload }: Props = $props();
+	let {
+		accept = 'image/*,.cr2,.nef,.arw,.dng,.orf',
+		multiple = false,
+		class: className = '',
+		onUpload
+	}: Props = $props();
 
 	let dragActive = $state(false);
 	let fileInput: HTMLInputElement;
@@ -19,7 +24,9 @@
 	}
 
 	function handleFiles(files: File[]) {
-		const imageFiles = files.filter((file) => file.type.startsWith('image/'));
+		const imageFiles = files.filter(
+			(file) => file.type.startsWith('image/') || file.name.match(/\.(cr2|nef|arw|dng|orf)$/i)
+		);
 		if (imageFiles.length > 0) {
 			onUpload?.(imageFiles);
 		}
@@ -101,7 +108,7 @@
 				{dragActive ? 'Drop images here' : 'Import a photo'}
 			</p>
 			<p class="mt-1 text-sm text-zinc-500">Drag and drop or click to browse</p>
-			<p class="mt-2 text-xs text-zinc-600">JPG, PNG, GIF, WebP</p>
+			<p class="mt-2 text-xs text-zinc-600">JPG, PNG, WebP, RAW (CR2, NEF, ARW, DNG)</p>
 		</div>
 	</div>
 </div>

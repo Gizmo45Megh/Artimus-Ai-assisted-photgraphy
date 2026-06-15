@@ -2,89 +2,102 @@
 
 /* ── Lightroom Classic color system ────────────────────────── */
 :root {
-  --lr-bg:           #1a1a1a;
-  --lr-panel:        #222222;
-  --lr-panel-header: #2a2a2a;
-  --lr-section:      #282828;
-  --lr-border:       #3a3a3a;
-  --lr-border-light: #444444;
-  --lr-text:         #acacac;
-  --lr-text-dim:     #686868;
-  --lr-text-bright:  #d0d0d0;
-  --lr-accent:       #c8a84b;
-  --lr-accent-dim:   #8a7030;
-  --lr-slider-track: #4a4a4a;
-  --lr-slider-fill:  #c8a84b;
-  --lr-slider-thumb: #b8b8b8;
-  --lr-hist-r:       rgba(220, 80,  60,  0.7);
-  --lr-hist-g:       rgba(80,  180, 80,  0.6);
-  --lr-hist-b:       rgba(60,  120, 220, 0.7);
-  --lr-hist-luma:    rgba(200, 200, 200, 0.3);
-  --lr-danger:       #e05050;
-  --lr-warning:      #d9883a;
-  --lr-good:         #60b060;
+	--lr-bg: #1a1a1a;
+	--lr-panel: #222222;
+	--lr-panel-header: #2a2a2a;
+	--lr-section: #282828;
+	--lr-border: #3a3a3a;
+	--lr-border-light: #444444;
+	--lr-text: #acacac;
+	--lr-text-dim: #686868;
+	--lr-text-bright: #d0d0d0;
+	--lr-accent: #c8a84b;
+	--lr-accent-dim: #8a7030;
+	--lr-slider-track: #4a4a4a;
+	--lr-slider-fill: #c8a84b;
+	--lr-slider-thumb: #b8b8b8;
+	--lr-hist-r: rgba(220, 80, 60, 0.7);
+	--lr-hist-g: rgba(80, 180, 80, 0.6);
+	--lr-hist-b: rgba(60, 120, 220, 0.7);
+	--lr-hist-luma: rgba(200, 200, 200, 0.3);
+	--lr-danger: #e05050;
+	--lr-warning: #d9883a;
+	--lr-good: #60b060;
 }
 
 /* ── Base reset ─────────────────────────────────────────────── */
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0;
+}
 
-html { height: 100%; }
+html {
+	height: 100%;
+}
 
 body {
-  height: 100%;
-  background: var(--lr-bg);
-  color: var(--lr-text);
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  font-size: 12px;
-  line-height: 1.4;
-  -webkit-font-smoothing: antialiased;
+	height: 100%;
+	background: var(--lr-bg);
+	color: var(--lr-text);
+	font-family:
+		'Inter',
+		-apple-system,
+		BlinkMacSystemFont,
+		'Segoe UI',
+		sans-serif;
+	font-size: 12px;
+	line-height: 1.4;
+	-webkit-font-smoothing: antialiased;
 }
 
 /* ── Lightroom slider style ─────────────────────────────────── */
 .lr-slider {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 100%;
-  height: 3px;
-  border-radius: 2px;
-  background: var(--lr-slider-track);
-  outline: none;
-  cursor: pointer;
+	-webkit-appearance: none;
+	appearance: none;
+	width: 100%;
+	height: 3px;
+	border-radius: 2px;
+	background: var(--lr-slider-track);
+	outline: none;
+	cursor: pointer;
 }
 
 .lr-slider::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: var(--lr-slider-thumb);
-  cursor: pointer;
-  border: 1px solid #888;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.5);
-  transition: background 0.1s;
+	-webkit-appearance: none;
+	appearance: none;
+	width: 14px;
+	height: 14px;
+	border-radius: 50%;
+	background: var(--lr-slider-thumb);
+	cursor: pointer;
+	border: 1px solid #888;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+	transition: background 0.1s;
 }
 
 .lr-slider::-webkit-slider-thumb:hover {
-  background: #d4d4d4;
+	background: #d4d4d4;
 }
 
 .lr-slider::-moz-range-thumb {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: var(--lr-slider-thumb);
-  cursor: pointer;
-  border: 1px solid #888;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.5);
+	width: 14px;
+	height: 14px;
+	border-radius: 50%;
+	background: var(--lr-slider-thumb);
+	cursor: pointer;
+	border: 1px solid #888;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
 }
 
 /* Warm temperature slider */
 .lr-slider-temp {
-  background: linear-gradient(to right, #6ab4ff, #fff8e8, #ffb347);
+	background: linear-gradient(to right, #6ab4ff, #fff8e8, #ffb347);
 }
 
 /* Tint slider */
 .lr-slider-tint {
-  background: linear-gradient(to right, #50c060, #888, #d060c0);
+	background: linear-gradient(to right, #50c060, #888, #d060c0);
 }

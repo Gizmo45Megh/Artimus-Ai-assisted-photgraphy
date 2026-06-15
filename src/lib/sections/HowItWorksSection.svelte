@@ -1,5 +1,7 @@
 <section class="mt-12 sm:mt-16">
-	<h2 class="mb-6 text-center text-2xl font-semibold tracking-tight text-zinc-100 sm:mb-8 sm:text-3xl">
+	<h2
+		class="mb-6 text-center text-2xl font-semibold tracking-tight text-zinc-100 sm:mb-8 sm:text-3xl"
+	>
 		How ArtimusAi works
 	</h2>
 	<div

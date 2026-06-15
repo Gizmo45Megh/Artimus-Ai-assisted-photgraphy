@@ -9,9 +9,22 @@
 	import { applyFilters, loadImage } from '$lib/utils/imageProcessing.js';
 
 	type FilterType =
-		| 'none' | 'grayscale' | 'sepia' | 'invert' | 'vintage' | 'cool' | 'warm'
-		| 'dramatic' | 'soft' | 'vivid' | 'noir' | 'sunset' | 'arctic' | 'emerald'
-		| 'rose' | 'cyberpunk';
+		| 'none'
+		| 'grayscale'
+		| 'sepia'
+		| 'invert'
+		| 'vintage'
+		| 'cool'
+		| 'warm'
+		| 'dramatic'
+		| 'soft'
+		| 'vivid'
+		| 'noir'
+		| 'sunset'
+		| 'arctic'
+		| 'emerald'
+		| 'rose'
+		| 'cyberpunk';
 
 	const store = createPhotoEditorStore();
 	const maskStore = createMaskStore();
@@ -83,12 +96,21 @@
 
 <svelte:head>
 	<title>ArtimusAi — AI-Powered Photo Editor</title>
-	<meta name="description" content="ArtimusAi: Professional dark-mode photo editor with smart AI analysis. Auto-detects lighting issues, noise, sharpness, and scene type to apply intelligent handcrafted corrections." />
+	<meta
+		name="description"
+		content="ArtimusAi: Professional dark-mode photo editor with smart AI analysis. Auto-detects lighting issues, noise, sharpness, and scene type to apply intelligent handcrafted corrections."
+	/>
 	<link rel="preconnect" href="https://fonts.googleapis.com" />
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
-	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+	<link
+		href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"
+		rel="stylesheet"
+	/>
 	{#if store.drawingMode}
-		<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+		<meta
+			name="viewport"
+			content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"
+		/>
 	{/if}
 </svelte:head>
 
@@ -100,9 +122,9 @@
 		<div class="landing">
 			<div class="landing-inner">
 				<p class="landing-sup">ArtimusAi</p>
-				<h1 class="landing-title">Professional photo editing,<br/>powered by smart AI analysis</h1>
+				<h1 class="landing-title">Professional photo editing,<br />powered by smart AI analysis</h1>
 				<p class="landing-sub">
-					Upload a photo. Our AI will deeply analyze lighting, noise, sharpness,<br/>
+					Upload a photo. Our AI will deeply analyze lighting, noise, sharpness,<br />
 					skin tones, and scene type — then apply handcrafted corrections.
 				</p>
 
@@ -127,16 +149,38 @@
 			<div class="editor-toolbar">
 				<div class="toolbar-left">
 					<button class="tb-btn" onclick={handleNewImage} type="button" id="btn-new-image">
-						<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+						<svg
+							width="12"
+							height="12"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2"><path d="M12 5v14M5 12h14" /></svg
+						>
 						New Image
 					</button>
-					<button class="tb-btn" onclick={handleReset} type="button" id="btn-reset">
-						Reset
-					</button>
+					<button class="tb-btn" onclick={handleReset} type="button" id="btn-reset"> Reset </button>
 				</div>
 				<div class="toolbar-right">
-					<button class="tb-btn tb-primary" onclick={handleDownload} type="button" id="btn-download">
-						<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+					<button
+						class="tb-btn tb-primary"
+						onclick={handleDownload}
+						type="button"
+						id="btn-download"
+					>
+						<svg
+							width="12"
+							height="12"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2"
+							><path
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+							/></svg
+						>
 						Export
 					</button>
 				</div>
@@ -146,7 +190,12 @@
 			<div class="editor-main">
 				<!-- Canvas area -->
 				<div class="canvas-area">
-					<PhotoCanvas {store} {maskStore} onCanvasMount={(canvas) => store.setCanvas(canvas)} onUpdate={updateImageImmediate} />
+					<PhotoCanvas
+						{store}
+						{maskStore}
+						onCanvasMount={(canvas) => store.setCanvas(canvas)}
+						onUpdate={updateImageImmediate}
+					/>
 				</div>
 
 				<!-- Right Panel -->
@@ -169,7 +218,7 @@
 						bind:sharpening={store.sharpening}
 						bind:noiseReduction={store.noiseReduction}
 						editorStore={store}
-					maskStore={maskStore}
+						{maskStore}
 						onImageUpdateImmediate={updateImageImmediate}
 						activeFilter={store.activeFilter}
 						drawingMode={store.drawingMode}
@@ -304,16 +353,25 @@
 		padding: 3px 10px;
 		font-size: 11px;
 		cursor: pointer;
-		transition: color 0.1s, border-color 0.1s;
+		transition:
+			color 0.1s,
+			border-color 0.1s;
 	}
-	.tb-btn:hover { color: #d0d0d0; border-color: #555; }
+	.tb-btn:hover {
+		color: #d0d0d0;
+		border-color: #555;
+	}
 	.tb-primary {
 		background: var(--lr-accent);
 		border-color: var(--lr-accent);
 		color: #1a1a1a;
 		font-weight: 600;
 	}
-	.tb-primary:hover { background: #d9b85c; border-color: #d9b85c; color: #111; }
+	.tb-primary:hover {
+		background: #d9b85c;
+		border-color: #d9b85c;
+		color: #111;
+	}
 
 	.editor-main {
 		flex: 1;
@@ -345,7 +403,14 @@
 
 	/* Responsive: stack on mobile */
 	@media (max-width: 768px) {
-		.editor-main { flex-direction: column; }
-		.right-panel { width: 100%; height: 50vh; border-left: none; border-top: 1px solid #2a2a2a; }
+		.editor-main {
+			flex-direction: column;
+		}
+		.right-panel {
+			width: 100%;
+			height: 50vh;
+			border-left: none;
+			border-top: 1px solid #2a2a2a;
+		}
 	}
 </style>

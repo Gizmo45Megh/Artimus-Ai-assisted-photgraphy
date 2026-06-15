@@ -33,9 +33,7 @@
 	<div class="flex items-center justify-between">
 		<div>
 			<h3 class="text-lg font-medium text-zinc-100">Brush</h3>
-			<p class="mt-1 text-sm text-zinc-500">
-				Draw mode activates while this tab is selected.
-			</p>
+			<p class="mt-1 text-sm text-zinc-500">Draw mode activates while this tab is selected.</p>
 		</div>
 		<Button variant="secondary" size="sm" onclick={onUndo}>
 			<svg class="mr-1 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -118,7 +116,12 @@
 	<!-- Drawing Instructions -->
 	<div class="rounded-lg border border-zinc-800 bg-zinc-900/50 p-4">
 		<div class="flex">
-			<svg class="h-5 w-5 shrink-0 text-zinc-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+			<svg
+				class="h-5 w-5 shrink-0 text-zinc-500"
+				fill="none"
+				stroke="currentColor"
+				viewBox="0 0 24 24"
+			>
 				<path
 					stroke-linecap="round"
 					stroke-linejoin="round"
@@ -145,7 +148,9 @@
 		background: #d4d4d8;
 		cursor: pointer;
 		border: 2px solid #18181b;
-		box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 2px 8px rgba(0, 0, 0, 0.35);
+		box-shadow:
+			0 0 0 1px rgba(255, 255, 255, 0.06),
+			0 2px 8px rgba(0, 0, 0, 0.35);
 	}
 
 	.slider::-moz-range-thumb {
@@ -155,6 +160,8 @@
 		background: #d4d4d8;
 		cursor: pointer;
 		border: 2px solid #18181b;
-		box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 2px 8px rgba(0, 0, 0, 0.35);
+		box-shadow:
+			0 0 0 1px rgba(255, 255, 255, 0.06),
+			0 2px 8px rgba(0, 0, 0, 0.35);
 	}
 </style>

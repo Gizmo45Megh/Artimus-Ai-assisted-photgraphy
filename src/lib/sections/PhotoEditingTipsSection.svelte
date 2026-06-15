@@ -1,7 +1,5 @@
 <section class="mt-16">
-	<h2 class="mb-8 text-center text-3xl font-semibold tracking-tight text-zinc-100">
-		Editing tips
-	</h2>
+	<h2 class="mb-8 text-center text-3xl font-semibold tracking-tight text-zinc-100">Editing tips</h2>
 	<div class="mx-auto max-w-3xl space-y-4">
 		<div class="rounded-lg border border-zinc-800/90 bg-zinc-900/40 p-6 shadow-inner">
 			<h3 class="mb-3 font-semibold text-zinc-100">Start with tone</h3>

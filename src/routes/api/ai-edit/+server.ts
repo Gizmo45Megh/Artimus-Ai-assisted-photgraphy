@@ -71,19 +71,32 @@ PRODUCT:
 - Never apply extreme values to make changes look "worked" — make changes that feel natural and handcrafted.
 - If the user provided a prompt, it OVERRIDES your automatic analysis for style preference (e.g. "cinematic teal" or "film grain look"). But still apply technical fixes first.`;
 
+const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
+const DEFAULT_OPENROUTER_MODEL = 'google/gemini-2.5-flash';
+
 const GROQ_CHAT_URL = 'https://api.groq.com/openai/v1/chat/completions';
 const DEFAULT_GROQ_MODEL = 'llama-3.3-70b-versatile';
 
 export const POST: RequestHandler = async ({ request }) => {
-	const apiKey = env.GROQ_API_KEY;
-	if (!apiKey) {
+	const openrouterKey = env.OPENROUTER_API_KEY;
+	const groqKey = env.GROQ_API_KEY;
+
+	if (!openrouterKey && !groqKey) {
 		return json(
-			{ error: 'AI assist is not configured. Set GROQ_API_KEY on the server (Groq API key).' },
+			{
+				error:
+					'AI assist is not configured. Set OPENROUTER_API_KEY (or GROQ_API_KEY as fallback) in .env.'
+			},
 			{ status: 503 }
 		);
 	}
 
-	const model =
+	const openrouterModel =
+		typeof env.OPENROUTER_MODEL === 'string' && env.OPENROUTER_MODEL.trim().length > 0
+			? env.OPENROUTER_MODEL.trim()
+			: DEFAULT_OPENROUTER_MODEL;
+
+	const groqModel =
 		typeof env.GROQ_MODEL === 'string' && env.GROQ_MODEL.trim().length > 0
 			? env.GROQ_MODEL.trim()
 			: DEFAULT_GROQ_MODEL;
@@ -122,15 +135,83 @@ export const POST: RequestHandler = async ({ request }) => {
 		currentSettings
 	});
 
+	// ── Try OpenRouter (Gemini 2.5 Flash) first ──────────────────────────
+	if (openrouterKey) {
+		if (import.meta.env.DEV) {
+			console.log(`[ai-edit] Trying OpenRouter model: ${openrouterModel}`);
+		}
+
+		try {
+			const res = await fetch(OPENROUTER_URL, {
+				method: 'POST',
+				headers: {
+					Authorization: `Bearer ${openrouterKey}`,
+					'Content-Type': 'application/json',
+					'HTTP-Referer': 'https://artimus.ai',
+					'X-Title': 'ArtimusAi Photo Editor'
+				},
+				body: JSON.stringify({
+					model: openrouterModel,
+					temperature: 0.2,
+					max_tokens: 600,
+					messages: [
+						{ role: 'system', content: SYSTEM },
+						{ role: 'user', content: userPayload }
+					]
+				})
+			});
+
+			if (res.ok) {
+				const data = (await res.json()) as {
+					choices?: Array<{ message?: { content?: string | null } }>;
+				};
+				const content = data.choices?.[0]?.message?.content;
+				if (typeof content === 'string') {
+					const cleaned = stripJsonFences(content);
+					try {
+						const parsed: unknown = JSON.parse(cleaned);
+						const settings = parseAndClampAiEditResponse(parsed);
+						const reasoning = extractReasoning(parsed);
+
+						if (import.meta.env.DEV) {
+							console.log(`[ai-edit] ✓ Using OpenRouter model: ${openrouterModel}`);
+						}
+
+						return json({ settings, reasoning });
+					} catch {
+						console.error('[ai-edit] OpenRouter returned non-JSON, trying Groq fallback');
+					}
+				}
+			} else {
+				const errText = await res.text().catch(() => '');
+				console.error(`[ai-edit] OpenRouter error ${res.status}: ${errText.slice(0, 400)}`);
+			}
+		} catch (e) {
+			console.error('[ai-edit] OpenRouter request failed:', e instanceof Error ? e.message : e);
+		}
+	}
+
+	// ── Fallback to Groq ─────────────────────────────────────────────────
+	if (!groqKey) {
+		return json(
+			{ error: 'AI editing failed (OpenRouter unavailable, no Groq fallback configured)' },
+			{ status: 502 }
+		);
+	}
+
+	if (import.meta.env.DEV) {
+		console.log(`[ai-edit] Falling back to Groq model: ${groqModel}`);
+	}
+
 	try {
 		const res = await fetch(GROQ_CHAT_URL, {
 			method: 'POST',
 			headers: {
-				Authorization: `Bearer ${apiKey}`,
+				Authorization: `Bearer ${groqKey}`,
 				'Content-Type': 'application/json'
 			},
 			body: JSON.stringify({
-				model,
+				model: groqModel,
 				temperature: 0.2,
 				max_completion_tokens: 600,
 				messages: [
@@ -174,6 +255,10 @@ export const POST: RequestHandler = async ({ request }) => {
 
 		const settings = parseAndClampAiEditResponse(parsed);
 		const reasoning = extractReasoning(parsed);
+
+		if (import.meta.env.DEV) {
+			console.log(`[ai-edit] ✓ Using Groq fallback model: ${groqModel}`);
+		}
 
 		return json({ settings, reasoning });
 	} catch (e) {

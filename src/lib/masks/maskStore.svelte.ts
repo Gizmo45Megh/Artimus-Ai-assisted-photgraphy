@@ -16,30 +16,54 @@ export function createMaskStore() {
 	let showMaskOverlay = $state(false);
 
 	// Brush tool settings
-	let brushRadius = $state(0.02);    // normalized
-	let brushFeather = $state(0.5);    // 0–1
+	let brushRadius = $state(0.02); // normalized
+	let brushFeather = $state(0.5); // 0–1
 	let brushEraseMode = $state(false);
 
 	return {
 		// ── Getters ──────────────────────────────────────────────────────
-		get layers() { return layers; },
-		get activeLayerId() { return activeLayerId; },
+		get layers() {
+			return layers;
+		},
+		get activeLayerId() {
+			return activeLayerId;
+		},
 		get activeLayer(): MaskLayer | null {
 			return layers.find((l) => l.id === activeLayerId) ?? null;
 		},
-		get maskEditMode() { return maskEditMode; },
-		get showMaskOverlay() { return showMaskOverlay; },
-		get brushRadius() { return brushRadius; },
-		get brushFeather() { return brushFeather; },
-		get brushEraseMode() { return brushEraseMode; },
+		get maskEditMode() {
+			return maskEditMode;
+		},
+		get showMaskOverlay() {
+			return showMaskOverlay;
+		},
+		get brushRadius() {
+			return brushRadius;
+		},
+		get brushFeather() {
+			return brushFeather;
+		},
+		get brushEraseMode() {
+			return brushEraseMode;
+		},
 
 		// ── Setters ──────────────────────────────────────────────────────
-		set brushRadius(v: number) { brushRadius = v; },
-		set brushFeather(v: number) { brushFeather = v; },
-		set brushEraseMode(v: boolean) { brushEraseMode = v; },
+		set brushRadius(v: number) {
+			brushRadius = v;
+		},
+		set brushFeather(v: number) {
+			brushFeather = v;
+		},
+		set brushEraseMode(v: boolean) {
+			brushEraseMode = v;
+		},
 
-		setMaskEditMode(mode: MaskType | null) { maskEditMode = mode; },
-		setShowMaskOverlay(v: boolean) { showMaskOverlay = v; },
+		setMaskEditMode(mode: MaskType | null) {
+			maskEditMode = mode;
+		},
+		setShowMaskOverlay(v: boolean) {
+			showMaskOverlay = v;
+		},
 
 		// ── Layer CRUD ───────────────────────────────────────────────────
 		addLayer(name: string, type: MaskType): MaskLayer {
@@ -75,9 +99,7 @@ export function createMaskStore() {
 		},
 
 		toggleLayerLock(id: string) {
-			layers = layers.map((l) =>
-				l.id === id ? { ...l, locked: !l.locked } : l
-			);
+			layers = layers.map((l) => (l.id === id ? { ...l, locked: !l.locked } : l));
 		},
 
 		moveLayer(id: string, direction: 'up' | 'down') {
@@ -93,16 +115,12 @@ export function createMaskStore() {
 		// ── Layer adjustments ────────────────────────────────────────────
 		updateLayerAdjustment(id: string, key: keyof LayerAdjustments, value: number) {
 			layers = layers.map((l) =>
-				l.id === id
-					? { ...l, adjustments: { ...l.adjustments, [key]: value } }
-					: l
+				l.id === id ? { ...l, adjustments: { ...l.adjustments, [key]: value } } : l
 			);
 		},
 
 		resetLayerAdjustments(id: string) {
-			layers = layers.map((l) =>
-				l.id === id ? { ...l, adjustments: defaultAdjustments() } : l
-			);
+			layers = layers.map((l) => (l.id === id ? { ...l, adjustments: defaultAdjustments() } : l));
 		},
 
 		// ── Brush strokes ────────────────────────────────────────────────
@@ -117,9 +135,7 @@ export function createMaskStore() {
 		// ── Gradient controls ────────────────────────────────────────────
 		setGradientCenter(id: string, x: number, y: number) {
 			layers = layers.map((l) =>
-				l.id === id
-					? { ...l, mask: { ...l.mask, gradientCenter: { x, y } } }
-					: l
+				l.id === id ? { ...l, mask: { ...l.mask, gradientCenter: { x, y } } } : l
 			);
 		},
 
@@ -131,17 +147,14 @@ export function createMaskStore() {
 
 		toggleGradientInvert(id: string) {
 			layers = layers.map((l) =>
-				l.id === id
-					? { ...l, mask: { ...l.mask, gradientInvert: !l.mask.gradientInvert } } : l
+				l.id === id ? { ...l, mask: { ...l.mask, gradientInvert: !l.mask.gradientInvert } } : l
 			);
 		},
 
 		// ── Linear controls ──────────────────────────────────────────────
 		setLinearPoints(id: string, start: { x: number; y: number }, end: { x: number; y: number }) {
 			layers = layers.map((l) =>
-				l.id === id
-					? { ...l, mask: { ...l.mask, linearStart: start, linearEnd: end } }
-					: l
+				l.id === id ? { ...l, mask: { ...l.mask, linearStart: start, linearEnd: end } } : l
 			);
 		},
 
@@ -153,16 +166,13 @@ export function createMaskStore() {
 
 		toggleLinearInvert(id: string) {
 			layers = layers.map((l) =>
-				l.id === id
-					? { ...l, mask: { ...l.mask, linearInvert: !l.mask.linearInvert } } : l
+				l.id === id ? { ...l, mask: { ...l.mask, linearInvert: !l.mask.linearInvert } } : l
 			);
 		},
 
 		// ── Mask opacity ─────────────────────────────────────────────────
 		setMaskOpacity(id: string, opacity: number) {
-			layers = layers.map((l) =>
-				l.id === id ? { ...l, mask: { ...l.mask, opacity } } : l
-			);
+			layers = layers.map((l) => (l.id === id ? { ...l, mask: { ...l.mask, opacity } } : l));
 		},
 
 		// ── Global ───────────────────────────────────────────────────────

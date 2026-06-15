@@ -51,7 +51,9 @@
 		onUpdate();
 	}
 
-	function fmt(v: number) { return v > 0 ? `+${v}` : `${v}`; }
+	function fmt(v: number) {
+		return v > 0 ? `+${v}` : `${v}`;
+	}
 
 	const typeIcons: Record<MaskType, string> = {
 		brush: '🖌',
@@ -79,14 +81,12 @@
 				class="mp-btn mp-btn-overlay {maskStore.showMaskOverlay ? 'active' : ''}"
 				onclick={toggleOverlay}
 				title="Preview mask overlay"
-				type="button"
-			>👁</button>
+				type="button">👁</button
+			>
 			<div class="mp-add-wrap">
-				<button
-					class="mp-btn mp-btn-add"
-					onclick={() => showAddMenu = !showAddMenu}
-					type="button"
-				>+ Add Mask</button>
+				<button class="mp-btn mp-btn-add" onclick={() => (showAddMenu = !showAddMenu)} type="button"
+					>+ Add Mask</button
+				>
 				{#if showAddMenu}
 					<div class="mp-dropdown">
 						<button class="mp-dd-item" onclick={() => addMask('brush')} type="button">
@@ -116,7 +116,9 @@
 				<div
 					class="mp-layer {maskStore.activeLayerId === layer.id ? 'active' : ''}"
 					onclick={() => maskStore.setActiveLayer(layer.id)}
-					onkeydown={(e) => { if (e.key === 'Enter') maskStore.setActiveLayer(layer.id); }}
+					onkeydown={(e) => {
+						if (e.key === 'Enter') maskStore.setActiveLayer(layer.id);
+					}}
 					role="button"
 					tabindex="0"
 				>
@@ -124,16 +126,22 @@
 					<span class="mp-layer-name">{layer.name}</span>
 					<button
 						class="mp-layer-vis {layer.mask.visible ? '' : 'off'}"
-						onclick={(e) => { e.stopPropagation(); toggleVis(layer.id); }}
+						onclick={(e) => {
+							e.stopPropagation();
+							toggleVis(layer.id);
+						}}
 						title="Toggle visibility"
-						type="button"
-					>{layer.mask.visible ? '👁' : '🚫'}</button>
+						type="button">{layer.mask.visible ? '👁' : '🚫'}</button
+					>
 					<button
 						class="mp-layer-del"
-						onclick={(e) => { e.stopPropagation(); removeMask(layer.id); }}
+						onclick={(e) => {
+							e.stopPropagation();
+							removeMask(layer.id);
+						}}
 						title="Delete mask"
-						type="button"
-					>✕</button>
+						type="button">✕</button
+					>
 				</div>
 			{/each}
 		</div>
@@ -190,7 +198,10 @@
 							step="0.01"
 							value={layer.mask.gradientRadius}
 							oninput={(e) => {
-								maskStore.setGradientRadius(layer.id, Number((e.currentTarget as HTMLInputElement).value));
+								maskStore.setGradientRadius(
+									layer.id,
+									Number((e.currentTarget as HTMLInputElement).value)
+								);
 								onUpdate();
 							}}
 							class="lr-slider"
@@ -200,7 +211,10 @@
 						<input
 							type="checkbox"
 							checked={layer.mask.gradientInvert}
-							onchange={() => { maskStore.toggleGradientInvert(layer.id); onUpdate(); }}
+							onchange={() => {
+								maskStore.toggleGradientInvert(layer.id);
+								onUpdate();
+							}}
 						/>
 						<span>Invert</span>
 					</label>
@@ -219,7 +233,10 @@
 							step="0.01"
 							value={layer.mask.linearFeather}
 							oninput={(e) => {
-								maskStore.setLinearFeather(layer.id, Number((e.currentTarget as HTMLInputElement).value));
+								maskStore.setLinearFeather(
+									layer.id,
+									Number((e.currentTarget as HTMLInputElement).value)
+								);
 								onUpdate();
 							}}
 							class="lr-slider"
@@ -229,7 +246,10 @@
 						<input
 							type="checkbox"
 							checked={layer.mask.linearInvert}
-							onchange={() => { maskStore.toggleLinearInvert(layer.id); onUpdate(); }}
+							onchange={() => {
+								maskStore.toggleLinearInvert(layer.id);
+								onUpdate();
+							}}
 						/>
 						<span>Invert</span>
 					</label>
@@ -248,7 +268,10 @@
 						step="0.01"
 						value={layer.mask.opacity}
 						oninput={(e) => {
-							maskStore.setMaskOpacity(layer.id, Number((e.currentTarget as HTMLInputElement).value));
+							maskStore.setMaskOpacity(
+								layer.id,
+								Number((e.currentTarget as HTMLInputElement).value)
+							);
 							onUpdate();
 						}}
 						class="lr-slider"
@@ -277,7 +300,9 @@
 								oninput={(e) => handleAdjChange(layer.id, s.key, e)}
 								class="lr-slider"
 							/>
-							<span class="mp-val">{s.min >= 0 ? layer.adjustments[s.key] : fmt(layer.adjustments[s.key])}</span>
+							<span class="mp-val"
+								>{s.min >= 0 ? layer.adjustments[s.key] : fmt(layer.adjustments[s.key])}</span
+							>
 						</div>
 					{/each}
 				</div>
@@ -323,14 +348,32 @@
 		font-size: 10px;
 		padding: 2px 7px;
 		cursor: pointer;
-		transition: color 0.1s, border-color 0.1s;
+		transition:
+			color 0.1s,
+			border-color 0.1s;
 	}
-	.mp-btn:hover { color: var(--lr-text-bright); border-color: var(--lr-text-dim); }
-	.mp-btn-overlay.active { border-color: var(--lr-accent-dim); color: var(--lr-accent); }
-	.mp-btn-add { background: var(--lr-accent); color: #1a1a1a; border-color: var(--lr-accent); font-weight: 600; }
-	.mp-btn-add:hover { background: #d9b85c; border-color: #d9b85c; }
+	.mp-btn:hover {
+		color: var(--lr-text-bright);
+		border-color: var(--lr-text-dim);
+	}
+	.mp-btn-overlay.active {
+		border-color: var(--lr-accent-dim);
+		color: var(--lr-accent);
+	}
+	.mp-btn-add {
+		background: var(--lr-accent);
+		color: #1a1a1a;
+		border-color: var(--lr-accent);
+		font-weight: 600;
+	}
+	.mp-btn-add:hover {
+		background: #d9b85c;
+		border-color: #d9b85c;
+	}
 
-	.mp-add-wrap { position: relative; }
+	.mp-add-wrap {
+		position: relative;
+	}
 	.mp-dropdown {
 		position: absolute;
 		top: 100%;
@@ -341,7 +384,7 @@
 		border-radius: 4px;
 		margin-top: 4px;
 		min-width: 140px;
-		box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
 	}
 	.mp-dd-item {
 		display: block;
@@ -354,7 +397,10 @@
 		font-size: 11px;
 		cursor: pointer;
 	}
-	.mp-dd-item:hover { background: #333; color: var(--lr-text-bright); }
+	.mp-dd-item:hover {
+		background: #333;
+		color: var(--lr-text-bright);
+	}
 
 	.mp-empty {
 		padding: 20px 10px;
@@ -381,19 +427,33 @@
 		padding: 6px 10px;
 		background: none;
 		border: none;
-		border-bottom: 1px solid rgba(60,60,60,0.4);
+		border-bottom: 1px solid rgba(60, 60, 60, 0.4);
 		cursor: pointer;
 		text-align: left;
 		transition: background 0.1s;
 		color: var(--lr-text);
 		font-size: 11px;
 	}
-	.mp-layer:hover { background: #2a2a2a; }
-	.mp-layer.active { background: #2d2d2d; border-left: 2px solid var(--lr-accent); }
+	.mp-layer:hover {
+		background: #2a2a2a;
+	}
+	.mp-layer.active {
+		background: #2d2d2d;
+		border-left: 2px solid var(--lr-accent);
+	}
 
-	.mp-layer-icon { font-size: 12px; flex-shrink: 0; }
-	.mp-layer-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-	.mp-layer-vis, .mp-layer-del {
+	.mp-layer-icon {
+		font-size: 12px;
+		flex-shrink: 0;
+	}
+	.mp-layer-name {
+		flex: 1;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.mp-layer-vis,
+	.mp-layer-del {
 		background: none;
 		border: none;
 		cursor: pointer;
@@ -401,8 +461,13 @@
 		padding: 2px;
 		color: var(--lr-text-dim);
 	}
-	.mp-layer-vis:hover, .mp-layer-del:hover { color: var(--lr-text-bright); }
-	.mp-layer-vis.off { opacity: 0.4; }
+	.mp-layer-vis:hover,
+	.mp-layer-del:hover {
+		color: var(--lr-text-bright);
+	}
+	.mp-layer-vis.off {
+		opacity: 0.4;
+	}
 
 	/* Controls section */
 	.mp-controls {
@@ -412,7 +477,7 @@
 
 	.mp-tool-section {
 		padding: 8px 10px;
-		border-bottom: 1px solid rgba(60,60,60,0.4);
+		border-bottom: 1px solid rgba(60, 60, 60, 0.4);
 	}
 	.mp-tool-label {
 		font-size: 9px;
@@ -423,14 +488,16 @@
 		margin-bottom: 6px;
 	}
 
-	.mp-tool-row, .mp-adj-row {
+	.mp-tool-row,
+	.mp-adj-row {
 		display: grid;
 		grid-template-columns: 60px 1fr 32px;
 		align-items: center;
 		gap: 8px;
 		margin-bottom: 4px;
 	}
-	.mp-tool-row label, .mp-adj-row label {
+	.mp-tool-row label,
+	.mp-adj-row label {
 		font-size: 11px;
 		color: var(--lr-text);
 		text-align: right;
@@ -452,11 +519,14 @@
 		margin-top: 6px;
 		cursor: pointer;
 	}
-	.mp-toggle input { cursor: pointer; accent-color: var(--lr-accent); }
+	.mp-toggle input {
+		cursor: pointer;
+		accent-color: var(--lr-accent);
+	}
 
 	.mp-mask-opacity {
 		padding: 6px 10px;
-		border-bottom: 1px solid rgba(60,60,60,0.4);
+		border-bottom: 1px solid rgba(60, 60, 60, 0.4);
 	}
 
 	.mp-adj-header {
@@ -478,11 +548,13 @@
 		cursor: pointer;
 		padding: 2px 6px;
 	}
-	.mp-adj-reset:hover { color: var(--lr-text-bright); }
+	.mp-adj-reset:hover {
+		color: var(--lr-text-bright);
+	}
 
 	.mp-adj-group {
 		padding: 6px 10px 8px;
-		border-bottom: 1px solid rgba(60,60,60,0.3);
+		border-bottom: 1px solid rgba(60, 60, 60, 0.3);
 	}
 	.mp-adj-group-label {
 		font-size: 9px;

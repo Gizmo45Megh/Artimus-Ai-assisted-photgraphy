@@ -164,7 +164,8 @@
 	>
 		<canvas
 			bind:this={canvas}
-		class="max-h-[50vh] max-w-full rounded-sm border border-zinc-700/80 shadow-[0_0_40px_rgba(0,0,0,0.65)] sm:max-h-[60vh] lg:max-h-[min(72vh,720px)] cursor-{(store.drawingMode || maskStore.maskEditMode)
+			class="max-h-[50vh] max-w-full rounded-sm border border-zinc-700/80 shadow-[0_0_40px_rgba(0,0,0,0.65)] sm:max-h-[60vh] lg:max-h-[min(72vh,720px)] cursor-{store.drawingMode ||
+			maskStore.maskEditMode
 				? 'crosshair'
 				: 'default'}"
 			style="touch-action: {store.drawingMode || maskStore.maskEditMode ? 'none' : 'auto'};"

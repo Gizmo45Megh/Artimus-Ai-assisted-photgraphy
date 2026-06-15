@@ -25,3 +25,5 @@ vite.config.ts.timestamp-*
 
 .idea/
 
+# Auto-generated graph analysis (not source code)
+graphify-out/

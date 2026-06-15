@@ -14,13 +14,15 @@
 		"lint": "prettier --check . && eslint .",
 		"test:unit": "vitest",
 		"test": "npm run test:unit -- --run && npm run test:e2e",
-		"test:e2e": "playwright test"
+		"test:e2e": "playwright test",
+		"postinstall": "node -e \"const fs=require('fs'); const file='./node_modules/dcraw/dist/dcraw.js'; if(fs.existsSync(file)) { let code=fs.readFileSync(file, 'utf8'); code=code.replace('const args=[];', 'let args=[];'); fs.writeFileSync(file, code); }\""
 	},
 	"devDependencies": {
 		"@eslint/compat": "^1.2.5",
 		"@eslint/js": "^9.18.0",
 		"@playwright/test": "^1.58.2",
 		"@sveltejs/adapter-auto": "^6.0.0",
+		"@sveltejs/adapter-vercel": "^5.0.0",
 		"@sveltejs/kit": "^2.52.2",
 		"@sveltejs/vite-plugin-svelte": "^6.0.0",
 		"@tailwindcss/vite": "^4.0.0",
@@ -45,6 +47,7 @@
 		"vitest-browser-svelte": "^0.1.0"
 	},
 	"dependencies": {
+		"dcraw": "^1.0.3",
 		"firebase": "^12.2.1"
 	}
 }

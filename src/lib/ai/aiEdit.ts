@@ -19,28 +19,28 @@ export type AppliedAiEditSettings = {
 export type WbPreset = 'asShot' | 'daylight' | 'cloudy' | 'tungsten' | 'fluorescent' | 'flash';
 
 export const WB_PRESETS: Record<WbPreset, { temperature: number; tint: number }> = {
-	asShot:      { temperature: 0,   tint: 0  },
-	daylight:    { temperature: 10,  tint: 2  },
-	cloudy:      { temperature: 25,  tint: 4  },
-	tungsten:    { temperature: -60, tint: -8 },
+	asShot: { temperature: 0, tint: 0 },
+	daylight: { temperature: 10, tint: 2 },
+	cloudy: { temperature: 25, tint: 4 },
+	tungsten: { temperature: -60, tint: -8 },
 	fluorescent: { temperature: -35, tint: 15 },
-	flash:       { temperature: 8,   tint: 2  }
+	flash: { temperature: 8, tint: 2 }
 };
 
 const RANGES: Record<keyof AppliedAiEditSettings, [number, number]> = {
-	exposure:       [-200, 200],
-	contrast:       [-100, 100],
-	highlights:     [-100, 100],
-	shadows:        [-100, 100],
-	whites:         [-100, 100],
-	blacks:         [-100, 100],
-	temperature:    [-100, 100],
-	tint:           [-100, 100],
-	saturation:     [-100, 100],
-	vibrance:       [-100, 100],
-	clarity:        [-100, 100],
-	dehaze:         [-100, 100],
-	sharpening:     [0, 100],
+	exposure: [-200, 200],
+	contrast: [-100, 100],
+	highlights: [-100, 100],
+	shadows: [-100, 100],
+	whites: [-100, 100],
+	blacks: [-100, 100],
+	temperature: [-100, 100],
+	tint: [-100, 100],
+	saturation: [-100, 100],
+	vibrance: [-100, 100],
+	clarity: [-100, 100],
+	dehaze: [-100, 100],
+	sharpening: [0, 100],
 	noiseReduction: [0, 100]
 };
 

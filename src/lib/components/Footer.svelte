@@ -11,7 +11,9 @@
 				</p>
 			</div>
 			<div>
-				<h3 class="mb-3 text-xs font-semibold tracking-[0.15em] text-zinc-500 uppercase">Features</h3>
+				<h3 class="mb-3 text-xs font-semibold tracking-[0.15em] text-zinc-500 uppercase">
+					Features
+				</h3>
 				<ul class="space-y-2 text-sm text-zinc-400">
 					<li class="flex items-center">
 						<svg class="mr-2 h-4 w-4 text-zinc-500" fill="currentColor" viewBox="0 0 20 20">
@@ -69,9 +71,7 @@
 			</div>
 		</div>
 		<div class="mt-8 border-t border-zinc-800/90 pt-8">
-			<p class="text-center text-xs text-zinc-600">
-				© 2026 ArtimusAi
-			</p>
+			<p class="text-center text-xs text-zinc-600">© 2026 ArtimusAi</p>
 		</div>
 	</div>
 </footer>

@@ -1,10 +1,14 @@
 <section class="mt-12 sm:mt-16">
-	<h2 class="mb-6 text-center text-2xl font-semibold tracking-tight text-zinc-100 sm:mb-8 sm:text-3xl">
+	<h2
+		class="mb-6 text-center text-2xl font-semibold tracking-tight text-zinc-100 sm:mb-8 sm:text-3xl"
+	>
 		Why choose ArtimusAi
 	</h2>
 	<div class="grid gap-6 md:grid-cols-3 md:gap-8">
 		<div class="rounded-lg border border-zinc-800/90 bg-zinc-900/40 p-6 text-center shadow-inner">
-			<div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-zinc-800/80">
+			<div
+				class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-zinc-800/80"
+			>
 				<svg class="h-6 w-6 text-zinc-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 					<path
 						stroke-linecap="round"
@@ -20,7 +24,9 @@
 			</p>
 		</div>
 		<div class="rounded-lg border border-zinc-800/90 bg-zinc-900/40 p-6 text-center shadow-inner">
-			<div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-zinc-800/80">
+			<div
+				class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-zinc-800/80"
+			>
 				<svg class="h-6 w-6 text-zinc-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 					<path
 						stroke-linecap="round"
@@ -37,7 +43,9 @@
 			</p>
 		</div>
 		<div class="rounded-lg border border-zinc-800/90 bg-zinc-900/40 p-6 text-center shadow-inner">
-			<div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-zinc-800/80">
+			<div
+				class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-zinc-800/80"
+			>
 				<svg class="h-6 w-6 text-zinc-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 					<path
 						stroke-linecap="round"

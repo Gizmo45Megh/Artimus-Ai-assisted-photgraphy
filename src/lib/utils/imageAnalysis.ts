@@ -76,10 +76,26 @@ function estimateSharpness(data: Uint8ClampedArray, w: number, h: number): numbe
 			const i = y * rowBytes + x * stride;
 			// luma of center
 			const c = (data[i] * 299 + data[i + 1] * 587 + data[i + 2] * 114) / 1000;
-			const t = (data[(y - 1) * rowBytes + x * stride] * 299 + data[(y - 1) * rowBytes + x * stride + 1] * 587 + data[(y - 1) * rowBytes + x * stride + 2] * 114) / 1000;
-			const bt = (data[(y + 1) * rowBytes + x * stride] * 299 + data[(y + 1) * rowBytes + x * stride + 1] * 587 + data[(y + 1) * rowBytes + x * stride + 2] * 114) / 1000;
-			const lt = (data[y * rowBytes + (x - 1) * stride] * 299 + data[y * rowBytes + (x - 1) * stride + 1] * 587 + data[y * rowBytes + (x - 1) * stride + 2] * 114) / 1000;
-			const rt = (data[y * rowBytes + (x + 1) * stride] * 299 + data[y * rowBytes + (x + 1) * stride + 1] * 587 + data[y * rowBytes + (x + 1) * stride + 2] * 114) / 1000;
+			const t =
+				(data[(y - 1) * rowBytes + x * stride] * 299 +
+					data[(y - 1) * rowBytes + x * stride + 1] * 587 +
+					data[(y - 1) * rowBytes + x * stride + 2] * 114) /
+				1000;
+			const bt =
+				(data[(y + 1) * rowBytes + x * stride] * 299 +
+					data[(y + 1) * rowBytes + x * stride + 1] * 587 +
+					data[(y + 1) * rowBytes + x * stride + 2] * 114) /
+				1000;
+			const lt =
+				(data[y * rowBytes + (x - 1) * stride] * 299 +
+					data[y * rowBytes + (x - 1) * stride + 1] * 587 +
+					data[y * rowBytes + (x - 1) * stride + 2] * 114) /
+				1000;
+			const rt =
+				(data[y * rowBytes + (x + 1) * stride] * 299 +
+					data[y * rowBytes + (x + 1) * stride + 1] * 587 +
+					data[y * rowBytes + (x + 1) * stride + 2] * 114) /
+				1000;
 			const lap = c - (t + bt + lt + rt) / 4;
 			sum += lap;
 			sumSq += lap * lap;
@@ -112,19 +128,26 @@ export function analyzeImage(
 
 	// Accumulation variables
 	let n = 0;
-	let rSum = 0, gSum = 0, bSum = 0;
-	let lumaSum = 0, lumaSqSum = 0;
+	let rSum = 0,
+		gSum = 0,
+		bSum = 0;
+	let lumaSum = 0,
+		lumaSqSum = 0;
 	let satSum = 0;
 	let skinCount = 0;
-	let hiClip = 0, shClip = 0;
+	let hiClip = 0,
+		shClip = 0;
 	let hazeCount = 0;
-	let darkVarianceSum = 0, darkN = 0;
+	let darkVarianceSum = 0,
+		darkN = 0;
 
 	const lumaZones = new Array(8).fill(0) as number[];
 	const lumaValues: number[] = [];
 
 	// Hue accumulation for circular mean
-	let sinHueSum = 0, cosHueSum = 0, hueN = 0;
+	let sinHueSum = 0,
+		cosHueSum = 0,
+		hueN = 0;
 
 	for (let y = 0; y < height; y += sampleStride) {
 		for (let x = 0; x < width; x += sampleStride) {
@@ -138,7 +161,9 @@ export function analyzeImage(
 			const mn = Math.min(r, g, b);
 			const sat = mx < 1e-6 ? 0 : (mx - mn) / mx;
 
-			rSum += r; gSum += g; bSum += b;
+			rSum += r;
+			gSum += g;
+			bSum += b;
 			lumaSum += L;
 			lumaSqSum += L * L;
 			satSum += sat;
@@ -171,7 +196,9 @@ export function analyzeImage(
 			// Dark-region noise estimation (compare adjacent dark pixels)
 			if (L < 0.3 && x + sampleStride < width) {
 				const j = (y * width + x + sampleStride) * 4;
-				const r2 = d[j] / 255, g2 = d[j + 1] / 255, b2 = d[j + 2] / 255;
+				const r2 = d[j] / 255,
+					g2 = d[j + 1] / 255,
+					b2 = d[j + 2] / 255;
 				const L2 = 0.299 * r2 + 0.587 * g2 + 0.114 * b2;
 				const diff = Math.abs(L - L2);
 				darkVarianceSum += diff * diff;
@@ -186,7 +213,7 @@ export function analyzeImage(
 
 	const invN = 1 / n;
 	const lumaMean = lumaSum * invN;
-	const lumaVariance = (lumaSqSum * invN) - (lumaMean * lumaMean);
+	const lumaVariance = lumaSqSum * invN - lumaMean * lumaMean;
 	const lumaStdDev = Math.sqrt(Math.max(0, lumaVariance));
 
 	// Percentile for dynamic range
@@ -204,9 +231,8 @@ export function analyzeImage(
 	};
 
 	// Circular mean hue
-	const dominantHue = hueN > 0
-		? ((Math.atan2(sinHueSum / hueN, cosHueSum / hueN) * 180) / Math.PI + 360) % 360
-		: 0;
+	const dominantHue =
+		hueN > 0 ? ((Math.atan2(sinHueSum / hueN, cosHueSum / hueN) * 180) / Math.PI + 360) % 360 : 0;
 
 	// Noise from dark-region variance (scale to 0-1)
 	const noiseScore = darkN > 0 ? Math.min(1, (darkVarianceSum / darkN) * 200) : 0;
