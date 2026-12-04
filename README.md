@@ -1,6 +1,9 @@
 # Artimus
 
 *AI-assisted photography for creators who want powerful editing tools without leaving the browser.*
+
+
+
 *TRY IT OUT - https://artimus-ai-assisted-photgraphy.vercel.app/
 
 ---
