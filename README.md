@@ -1,4 +1,4 @@
-# Artimus
+                                           # Artimus
 
 *AI-assisted photography for creators who want powerful editing tools without leaving the browser.*
 
